@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build model</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#f2f1ee;--panel:#ffffffee;--ink:#1d1f23;--muted:#5b6068;--line:#d5d3cd;--ok:#1f7a4d;--bad:#b3261e;--warn:#9a5b00;--est:#3d5a99}
+@media (prefers-color-scheme:dark){:root{--bg:#17191c;--panel:#22252aee;--ink:#e9e7e2;--muted:#a3a7ae;--line:#3a3e45;--ok:#5cc58f;--bad:#ff8a80;--warn:#f0b35a;--est:#8fb0ff}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+#view{position:fixed;inset:0}
+#panel{position:fixed;top:12px;left:12px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+h1{font-size:17px;margin:0 0 8px}h2{font-size:14px;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.est{color:var(--est)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{font:inherit;font-size:13px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--ink)}
+label{display:flex;gap:6px;align-items:center;font-size:13px;padding:2px 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+#toggle{position:fixed;top:12px;right:12px;z-index:2;background:var(--panel)}
+#panel.hidden{display:none}
+#tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;display:none;max-width:280px}
+#err{position:fixed;inset:auto 12px 12px 12px;color:var(--bad);font-size:14px}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<button id="toggle" aria-controls="panel" aria-expanded="true">☰</button>
+<div id="panel" aria-label="Build model controls"></div>
+<div id="tip" role="status"></div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const DATA = /*BUILD_DATA*/null;
+const T = {
+  en: {views: 'Views', front: 'Front', side: 'Side', top: 'Top', iso: '3/4', walls: 'Case panels', parts: 'Parts', checks: 'Clearance checks',
+       pair: 'Pair', gap: 'Gap', verdict: 'Verdict', legend: 'Values', official: 'official page or standard', photo: 'secondary source or estimated from a photo',
+       unsure: 'another model or assumed: not verified', conflict: 'overlap', none: 'No pair closer than 5 mm.', mm: 'mm', basis: 'basis'},
+  fr: {views: 'Vues', front: 'Face', side: 'Côté', top: 'Dessus', iso: '3/4', walls: 'Panneaux du boîtier', parts: 'Pièces', checks: 'Contrôles de dégagement',
+       pair: 'Paire', gap: 'Écart', verdict: 'Verdict', legend: 'Valeurs', official: 'page officielle ou norme', photo: 'source secondaire ou estimée sur photo',
+       unsure: 'autre modèle ou supposée : non vérifiée', conflict: 'chevauchement', none: 'Aucune paire à moins de 5 mm.', mm: 'mm', basis: 'base'},
+};
+const VERDICT_FR = {'fits': 'passe', 'conflict': 'conflit', 'not verified': 'non vérifié', 'fits (estimate from photo)': 'passe (estimé sur photo)',
+                    'conflict (estimate from photo)': 'conflit (estimé sur photo)',
+                    'fits (secondary source)': 'passe (source secondaire)', 'conflict (secondary source)': 'conflit (source secondaire)'};
+const err = m => { document.getElementById('err').textContent = m; };
+if (!DATA) { err('No build data: render this page with render_build.py.'); throw new Error('no data'); }
+const L = T[DATA.lang] || T.en;
+const vtext = v => DATA.lang === 'fr' ? (VERDICT_FR[v] || v) : v;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+// ---------- scene ----------
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#17191c');
+const [W, H, D] = DATA.case.inner;
+const C = new THREE.Vector3(W / 2, H / 2, D / 2);
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(C);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-W, H * 2, -D); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(W * 2, H, D * 2); scene.add(fill);
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({color, roughness: o.r ?? 0.55, metalness: o.m ?? 0.1, side: THREE.DoubleSide,
+  transparent: o.a !== undefined, opacity: o.a ?? 1, emissive: o.e ?? 0x000000, emissiveIntensity: o.ei ?? 1, depthWrite: o.a === undefined || o.a > 0.6});
+const boxM = (w, h, d, m, x = 0, y = 0, z = 0) => { const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); s.position.set(x, y, z); return s; };
+const rgbColor = o => new THREE.Color(o?.rgb_color || '#7fd3ff');
+
+// ---------- part generators: local frame, centred box of size w x h x d (x right, y up, z normal) ----------
+function fan(g, w, h, d, o) {
+  const s = Math.min(w, h), frameC = o.color || (o.white ? '#eceae6' : '#2a2c30');
+  const shape = new THREE.Shape(); shape.moveTo(-w / 2, -h / 2); shape.lineTo(w / 2, -h / 2); shape.lineTo(w / 2, h / 2); shape.lineTo(-w / 2, h / 2);
+  const hole = new THREE.Path(); hole.absarc(0, 0, s * 0.47, 0, Math.PI * 2, true); shape.holes.push(hole);
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = new THREE.Path(); p.absarc(sx * (s / 2 - s * 0.067), sy * (s / 2 - s * 0.067), s * 0.018, 0, Math.PI * 2, true); shape.holes.push(p); }
+  const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {depth: d, bevelEnabled: false, curveSegments: 40}), mat(frameC));
+  fr.position.z = -d / 2; g.add(fr);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.17, s * 0.17, d * 0.8, 32), mat(frameC)); hub.rotation.x = Math.PI / 2; g.add(hub);
+  const n = o.blades || 9, bladeM = mat(o.white ? '#f4f3f0' : '#3a3d42', {a: o.rgb ? 0.85 : undefined});
+  for (let i = 0; i < n; i++) {
+    const b = new THREE.Shape(); b.moveTo(0, 0); b.quadraticCurveTo(s * 0.16, s * 0.12, s * 0.12, s * 0.3); b.quadraticCurveTo(-s * 0.02, s * 0.2, 0, 0);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(b, {depth: 1.2, bevelEnabled: false}), bladeM);
+    const piv = new THREE.Group(); m.position.set(0, s * 0.15, -0.6); m.rotation.y = 0.45; piv.add(m); piv.rotation.z = i * Math.PI * 2 / n; g.add(piv);
+  }
+  if (o.rgb) for (const z of [-d / 2 + 0.6, d / 2 - 0.6]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(s * 0.475, 1.1, 8, 64), mat(rgbColor(o), {e: rgbColor(o), ei: 1.2})); ring.position.z = z; g.add(ring);
+  }
+}
+
+function cooler(g, w, h, d, o) {
+  const metal = mat('#c9ccd1', {m: 0.8, r: 0.35}), fin = mat(o.white ? '#f1f0ec' : '#b8bcc2', {m: 0.6, r: 0.4});
+  const top = o.top_color || (o.white ? '#f1f0ec' : '#2a2c30');
+  g.add(boxM(Math.min(w, 45), Math.min(h, 45), 7, mat('#b87333', {m: 0.9, r: 0.3}), 0, 0, -d / 2 + 3.5));           // copper base
+  g.add(boxM(Math.min(w, 70), Math.min(h, 60), 10, metal, 0, 0, -d / 2 + 12));                                    // mounting bar
+  const towers = o.towers || 1, gapM = towers > 1 ? (o.middle_gap || 28) : 0, tw = (w - gapM * (towers - 1)) / towers;
+  const z0 = -d / 2 + Math.min(40, d * 0.28), fins = Math.floor((d / 2 - 12 - z0) / 2.2);
+  const plate = new THREE.BoxGeometry(tw, h, 0.5), inst = new THREE.InstancedMesh(plate, fin, fins * towers), m4 = new THREE.Matrix4(); let k = 0;
+  for (let t = 0; t < towers; t++) { const x = -w / 2 + tw / 2 + t * (tw + gapM); for (let i = 0; i < fins; i++) { m4.makeTranslation(x, 0, z0 + i * 2.2); inst.setMatrixAt(k++, m4); } }
+  g.add(inst);
+  const pipes = o.heatpipes || 6;
+  for (let i = 0; i < pipes; i++) {
+    const y = -h * 0.32 + (i / Math.max(1, pipes - 1)) * h * 0.64, xs = towers > 1 ? [-w / 2 + tw / 2, w / 2 - tw / 2] : [-tw * 0.25, tw * 0.25];
+    const off = (i % 2 ? 1 : -1) * tw * 0.12;
+    const path = new THREE.CatmullRomCurve3([new THREE.Vector3(xs[0] + off, y, d / 2 - 16), new THREE.Vector3(xs[0] + off, y, -d / 2 + 14),
+      new THREE.Vector3(0, y, -d / 2 + 6), new THREE.Vector3(xs[1] - off, y, -d / 2 + 14), new THREE.Vector3(xs[1] - off, y, d / 2 - 16)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 3, 10), metal));
+  }
+  for (let t = 0; t < towers; t++) g.add(boxM(tw + 2, h + 2, 6, mat(top, {r: 0.4}), -w / 2 + tw / 2 + t * (tw + gapM), 0, d / 2 - 3));
+  if (o.display) { const scr = screen(o.display_text || ['CPU', '--°C']); scr.position.set(-w / 2 + tw / 2, 0, d / 2 + 0.3); scr.scale.set(tw * 0.6, h * 0.35, 1); g.add(scr); }
+}
+
+function screen(lines, colors = ['#0b0f14', '#9fe0ff']) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 300; const x = cv.getContext('2d');
+  x.fillStyle = colors[0]; x.fillRect(0, 0, 512, 300); x.fillStyle = colors[1]; x.font = 'bold 54px system-ui'; x.textAlign = 'center';
+  lines.slice(0, 4).forEach((l, i) => x.fillText(String(l), 256, 70 + i * 66));
+  const m = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide});
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+}
+
+function motherboard(g, w, h, d, o) {
+  const pcb = o.white ? '#eeede9' : (o.color || '#1d2024'), dark = mat(o.white ? '#d9d7d2' : '#34383e', {m: 0.5, r: 0.4});
+  g.add(boxM(w, h, d, mat(pcb, {r: 0.7})));
+  const lay = o.layout || {}, fz = d / 2;
+  const at = (u, v) => [-w / 2 + u, h / 2 - v];
+  const sk = lay.socket?.at || [w * 0.45, h * 0.3], [sx, sy] = at(...sk);
+  g.add(boxM(56, 72, 5, mat('#8a8f96', {m: 0.7, r: 0.35}), sx, sy, fz + 2.5));                                      // socket frame (decorative size)
+  g.add(boxM(40, 40, 2, mat('#c9a227', {m: 0.9, r: 0.25}), sx, sy, fz + 5.5));
+  for (const [u, v] of lay.dimms?.at || []) { const [x, y] = at(u, v); g.add(boxM(6, 140, 7, mat('#2b2e33'), x, y, fz + 3.5)); }
+  for (const [u, v] of lay.pcie?.at || []) { const [x, y] = at(u, v); g.add(boxM(89, 7, 11, dark, x + 44.5, y, fz + 5.5)); }
+  g.add(boxM(28, 150, 38, dark, -w / 2 + 16, h / 2 - 85, fz + 19));                                                 // I/O cover
+  g.add(boxM(Math.max(10, sx + w / 2 - 34), 26, 24, dark, (-w / 2 + 34 + sx) / 2, h / 2 - 15, fz + 12));             // top VRM heatsink
+  if (o.io_light) g.add(boxM(1.5, 140, 30, mat(rgbColor(o), {e: rgbColor(o), ei: 1}), -w / 2 + 31, h / 2 - 85, fz + 19));
+  g.add(boxM(50, 50, 9, dark, w / 2 - 60, -h / 2 + 50, fz + 4.5));                                                    // chipset heatsink
+  g.add(boxM(110, 28, 6, dark, sx, sy - 70, fz + 3));                                                                 // M.2 heatsink
+  g.add(boxM(9, 52, 16, mat('#efefef'), w / 2 - 8, sy - 10, fz + 8));                                                // 24-pin
+  g.add(boxM(20, 9, 16, mat('#efefef'), -w / 2 + 50, h / 2 - 6, fz + 8));                                            // CPU 8-pin
+}
+
+function ram(g, w, h, d, o) {
+  const body = mat(o.color || '#1e2023', {m: 0.4, r: 0.45});
+  g.add(boxM(w * 0.35, h, d * 0.86, mat('#1f5c35'), 0, 0, -d * 0.07));                                               // PCB
+  g.add(boxM(w, h * 0.98, d * 0.8, body, 0, 0, -d * 0.02));
+  g.add(boxM(w * 1.02, h * 0.98, d * 0.1, mat(o.accent || '#a51e22'), 0, 0, d * 0.42));
+  g.add(boxM(w * 0.4, h * 0.9, 1.2, mat('#c9a227', {m: 0.9}), 0, 0, -d / 2 + 0.6));
+  if (o.rgb) g.add(boxM(w * 0.8, h * 0.95, 2, mat(rgbColor(o), {e: rgbColor(o), ei: 1.2}), 0, 0, d / 2 - 1));
+}
+
+function gpu(g, w, h, d, o) {
+  const shroud = mat(o.color || (o.white ? '#eceae6' : '#2b2d31'), {r: 0.5});
+  g.add(boxM(w - 4, h, d - 3, shroud, 2, 0, 0));
+  g.add(boxM(w - 6, h - 6, 2, mat('#4a4e55', {m: 0.6}), 3, 0, -d / 2 + 1));                                          // backplate
+  g.add(boxM(2, h + 20, d, mat('#a9adb3', {m: 0.9, r: 0.3}), -w / 2 + 1, 10, 0));                                     // bracket
+  const n = o.fans || 3, fs = Math.min(h - 8, (w - 20) / n);
+  for (let i = 0; i < n; i++) { const f = new THREE.Group(); fan(f, fs, fs, 6, {...o, color: o.color || '#2b2d31'}); f.position.set(-w / 2 + 14 + fs / 2 + i * ((w - 24) / n), 0, d / 2 - 3); g.add(f); }
+}
+
+function psu(g, w, h, d, o) {
+  g.add(boxM(w, h, d, mat(o.color || '#2a2c30', {m: 0.3, r: 0.5})));
+  const f = new THREE.Group(); fan(f, Math.min(w, h) * 0.85, Math.min(w, h) * 0.85, 4, {color: '#16181b'}); f.position.z = d / 2 + 2; g.add(f);
+  for (let i = 0; i < 6; i++) g.add(boxM(14, 7, 3, mat('#101113'), -w / 2 + 18 + i * 18, -h / 2 + 12, -d / 2 - 1.5));
+}
+
+function radiator(g, w, h, d, o) {
+  const core = mat(o.color || '#2a2c30', {m: 0.5, r: 0.5}), tank = 18;
+  g.add(boxM(w - 2 * tank, h, d, core)); g.add(boxM(tank, h, d, core, -w / 2 + tank / 2)); g.add(boxM(tank, h, d, core, w / 2 - tank / 2));
+}
+
+function display(g, w, h, d, o) {
+  g.add(boxM(w, h, d, mat(o.color || '#eceae6', {r: 0.5})));
+  const s = screen(o.text || ['CPU', 'GPU', 'RAM']); s.scale.set(w * 0.92, h * 0.88, 1); s.position.z = d / 2 + 0.3; g.add(s);
+}
+
+const GEN = {fan, cooler, motherboard, ram, gpu, psu, radiator, display, box: (g, w, h, d, o) => g.add(boxM(w, h, d, mat(o.color || '#7d8590')))};
+
+// ---------- build parts ----------
+const parts = [];
+const unsure = c => c === 'other-model' || c === 'assumed';
+for (const p of DATA.parts) {
+  const g = new THREE.Group(); g.name = p.id; const o = {...(p.opts || {}), ...(p.color ? {color: p.color} : {})};
+  if (p.type === 'cable') {
+    const curve = new THREE.CatmullRomCurve3(p.points.map(q => new THREE.Vector3(...q)));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, (o.width || 8) / 2, 8), mat(o.color || '#202226', {r: 0.8})));
+  } else {
+    const [w, h, d] = p.dims, [r, u, n] = p.frame;
+    (GEN[p.type] || GEN.box)(g, w, h, d, o);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
+      unsure(p.chain) ? new THREE.LineDashedMaterial({color: 0xe08a00, dashSize: 6, gapSize: 4}) : new THREE.LineBasicMaterial({color: ['photo', 'secondary'].includes(p.chain) ? 0x6f8fd8 : 0x8a8f96, transparent: true, opacity: 0.35}));
+    edges.computeLineDistances(); g.add(edges);
+    g.matrixAutoUpdate = false;
+    g.matrix.makeBasis(new THREE.Vector3(...r), new THREE.Vector3(...u), new THREE.Vector3(...n)).setPosition(...p.center);
+  }
+  g.userData = p; scene.add(g); parts.push(g);
+}
+
+// ---------- case shell ----------
+const shell = new THREE.Group(), wall = DATA.case.wall || 3, panels = {left: 'glass', right: 'solid', top: 'solid', bottom: 'solid', front: 'solid', rear: 'solid', ...(DATA.case.panels || {})};
+const caseColor = DATA.case.color || '#eceae6';
+const PM = {glass: () => mat('#9fb4c8', {a: 0.12, r: 0.05, m: 0}), mesh: () => mat(caseColor, {a: 0.35}), solid: () => mat(caseColor, {a: 0.9})};
+const sides = {left: [wall, H, D, -wall / 2, H / 2, D / 2], right: [wall, H, D, W + wall / 2, H / 2, D / 2], bottom: [W, wall, D, W / 2, -wall / 2, D / 2],
+               top: [W, wall, D, W / 2, H + wall / 2, D / 2], front: [W, H, wall, W / 2, H / 2, -wall / 2], rear: [W, H, wall, W / 2, H / 2, D + wall / 2]};
+for (const [k, [a, b, c, x, y, z]] of Object.entries(sides)) if (panels[k] !== 'open') shell.add(boxM(a, b, c, (PM[panels[k]] || PM.solid)(), x, y, z));
+shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W + 2 * wall, H + 2 * wall, D + 2 * wall)), new THREE.LineBasicMaterial({color: 0x8a8f96})).translateX(W / 2).translateY(H / 2).translateZ(D / 2));
+scene.add(shell);
+
+// ---------- conflict volumes ----------
+function aabb(p) {
+  const [w, h, d] = p.dims, half = [0, 1, 2].map(i => (Math.abs(p.frame[0][i]) * w + Math.abs(p.frame[1][i]) * h + Math.abs(p.frame[2][i]) * d) / 2);
+  return [p.center.map((c, i) => c - half[i]), p.center.map((c, i) => c + half[i])];
+}
+const byId = Object.fromEntries(DATA.parts.map(p => [p.id, p]));
+for (const c of DATA.checks) {
+  if (c.gap >= 0 || !byId[c.a] || !byId[c.b]) continue;
+  const [a0, a1] = aabb(byId[c.a]), [b0, b1] = c.b === 'case' ? [[0, 0, 0], [W, H, D]] : aabb(byId[c.b]);
+  const lo = c.b === 'case' ? a0 : a0.map((v, i) => Math.max(v, b0[i])), hi = c.b === 'case' ? a1 : a1.map((v, i) => Math.min(v, b1[i]));
+  const s = hi.map((v, i) => Math.max(1, v - lo[i])), color = unsure(c.basis) ? 0xe08a00 : 0xff5a7a;
+  const v = boxM(s[0] + 2, s[1] + 2, s[2] + 2, new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0.28, depthWrite: false}), ...lo.map((x, i) => x + s[i] / 2));
+  v.add(new THREE.LineSegments(new THREE.EdgesGeometry(v.geometry), new THREE.LineBasicMaterial({color}))); scene.add(v);
+}
+
+// ---------- panel ----------
+const verdictClass = v => v.startsWith('not') ? 'warn' : v.includes('(') ? 'est' : v.startsWith('conflict') ? 'bad' : 'ok';
+const name = id => esc(byId[id]?.name || id);
+document.getElementById('panel').innerHTML = `
+  <h1>${esc(DATA.title)}</h1>
+  <div class="row" role="group" aria-label="${L.views}">${['front', 'side', 'top', 'iso'].map(k => `<button data-view="${k}">${L[k]}</button>`).join('')}</div>
+  <label><input type="checkbox" id="walls" checked> ${L.walls}</label>
+  <h2>${L.checks}</h2>
+  ${DATA.checks.length ? `<table><thead><tr><th>${L.pair}</th><th>${L.gap}</th><th>${L.verdict}</th></tr></thead><tbody>${DATA.checks.map(c =>
+    `<tr><td>${name(c.a)} / ${c.b === 'case' ? '—' : name(c.b)}${c.label ? `<br><span style="color:var(--muted)">${esc(c.label)}</span>` : ''}</td>
+     <td>${c.gap < 0 ? `${L.conflict} ${(-c.gap).toFixed(1)}` : c.gap.toFixed(1)} ${L.mm}</td><td class="${verdictClass(c.verdict)}">${esc(vtext(c.verdict))}<br><span style="color:var(--muted)">${L.basis} : ${esc(c.basis)}</span></td></tr>`).join('')}</tbody></table>` : `<p>${L.none}</p>`}
+  <h2>${L.legend}</h2>
+  <div><span class="sw" style="background:#8a8f96"></span>${L.official}</div>
+  <div><span class="sw" style="background:#6f8fd8"></span>${L.photo}</div>
+  <div><span class="sw" style="background:#e08a00"></span>${L.unsure}</div>
+  <h2>${L.parts}</h2>
+  ${DATA.parts.map(p => `<label><input type="checkbox" data-part="${esc(p.id)}" checked> ${esc(p.name || p.id)} <span style="color:var(--muted)">${p.type !== 'cable' ? p.dims.map(x => +x.toFixed(1)).join(' × ') + ' mm' : ''}</span></label>`).join('')}`;
+document.getElementById('walls').onchange = e => { shell.visible = e.target.checked; };
+document.querySelectorAll('[data-part]').forEach(cb => cb.onchange = () => { scene.getObjectByName(cb.dataset.part).visible = cb.checked; });
+const R = Math.max(W, H, D) * 2.4;
+const VIEWS = {front: [0, 0, -1], side: [-1, 0, 0], top: [0, 1, -0.001], iso: [-0.8, 0.6, -0.9]};
+function setView(k) { const v = new THREE.Vector3(...VIEWS[k]).normalize().multiplyScalar(R); camera.position.copy(C).add(v); controls.target.copy(C); controls.update(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+setView('iso');
+
+// ---------- hover ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+renderer.domElement.addEventListener('pointermove', e => {
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(parts.filter(p => p.visible), true)[0];
+  let o = hit?.object; while (o && !o.userData?.id) o = o.parent;
+  if (!o) { tip.style.display = 'none'; return; }
+  const p = o.userData; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px';
+  tip.innerHTML = `<strong>${esc(p.name || p.id)}</strong><br>${p.type !== 'cable' ? p.dims.map(x => +x.toFixed(1)).join(' × ') + ' mm<br>' : ''}${L.basis} : ${esc(p.chain)}${p.source ? '<br>' + esc(p.source) : ''}`;
+});
+
+const panelEl = document.getElementById('panel'), toggle = document.getElementById('toggle');
+toggle.onclick = () => { const h = panelEl.classList.toggle('hidden'); toggle.setAttribute('aria-expanded', String(!h)); resize(); };
+function resize() {
+  renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight;
+  const shift = panelEl.classList.contains('hidden') || innerWidth < 700 ? 0 : (panelEl.offsetWidth + 12) / 2;  // keep the model clear of the panel
+  camera.setViewOffset(innerWidth, innerHeight, -shift, 0, innerWidth, innerHeight); camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

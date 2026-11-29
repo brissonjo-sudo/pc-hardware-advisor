@@ -12,7 +12,7 @@ Claude responde en el idioma en que escribes. Los nombres de las piezas, los SKU
 
 ## Qué hace
 
-Ocho skills y un subagente.
+Nueve skills y un subagente.
 
 - **`hunt-prices`**: encuentra el mejor precio entregado (con IVA, aranceles y envío incluidos) para un artículo exacto, en todo el mundo. Los distribuidores directos aparecen primero, los mercados se listan por separado y cada fila incluye una columna de confianza. Usa el agente `price-scout` para leer varias webs en paralelo.
 - **`check-compatibility`**: emite veredictos por pares entre piezas: compatible, compatible con condiciones o incompatible. Un veredicto condicional indica la condición exacta y la fuente.
@@ -22,6 +22,7 @@ Ocho skills y un subagente.
 - **`track-price`**: programa nuevas comprobaciones de un precio, te avisa solo cuando baja de tu umbral y mantiene un archivo de historial. Nunca compra.
 - **`find-deals`**: juzga una oferta que traes sobre una pieza nueva o reacondicionada: ¿es de verdad más barata que en otras tiendas hoy, y es segura la compra? Una oferta insegura se descarta sea cual sea el descuento. Para tarjetas gráficas añade el historial de precios como contexto.
 - **`plan-upgrade`**: para un PC que ya tienes, señala la pieza que limita tu uso, ordena las mejoras, comprueba cada una con las piezas que conservas y dice qué permite la plataforma más adelante. Nunca inventa una ganancia de rendimiento.
+- **`model-build`**: crea una maqueta 3D interactiva a escala de un equipo previsto o que ya tienes, con piezas reconocibles, a partir de las medidas de cada pieza y de las posiciones de montaje de los manuales de los fabricantes (y después de fotos de montajes reales en la misma caja). Cada holgura se calcula con los volúmenes con fuente; una holgura que depende del valor de otro modelo o de una posición supuesta se muestra como no verificada.
 - **`price-scout`** (agente): lee varias páginas de distribuidores o mercados para una pieza exacta y devuelve filas de precios normalizadas, sin análisis. `hunt-prices` lo lanza.
 
 Fuera del alcance: consolas, smartphones, tabletas, portátiles como productos, y cualquier cosa que compre o contacte con vendedores.

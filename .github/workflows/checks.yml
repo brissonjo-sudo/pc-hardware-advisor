@@ -20,5 +20,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Content checks
         run: python scripts/check_content.py
+      - name: 3D scene script self-test
+        run: python skills/model-build/scripts/render_build.py --self-test
       - name: Build package
         run: python scripts/build_plugin.py
