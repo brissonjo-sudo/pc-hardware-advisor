@@ -51,6 +51,8 @@ const err = m => { document.getElementById('err').textContent = m; };
 if (!DATA) { err('No build data: render this page with render_build.py.'); throw new Error('no data'); }
 const L = T[DATA.lang] || T.en;
 const vtext = v => DATA.lang === 'fr' ? (VERDICT_FR[v] || v) : v;
+const BASIS_FR = {official: 'officielle', standard: 'norme', secondary: 'secondaire', photo: 'photo', 'other-model': 'autre modèle', assumed: 'supposée'};
+const btext = b => DATA.lang === 'fr' ? (BASIS_FR[b] || b) : b;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 // ---------- scene ----------
@@ -113,13 +115,15 @@ function cooler(g, w, h, d, o) {
     g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 3, 10), metal));
   }
   for (let t = 0; t < towers; t++) g.add(boxM(tw + 2, h + 2, 6, mat(top, {r: 0.4}), -w / 2 + tw / 2 + t * (tw + gapM), 0, d / 2 - 3));
-  if (o.display) { const scr = screen(o.display_text || ['CPU', '--°C']); scr.position.set(-w / 2 + tw / 2, 0, d / 2 + 0.3); scr.scale.set(tw * 0.6, h * 0.35, 1); g.add(scr); }
+  if (o.display) { const scr = screen(o.display_text || ['CPU', '--°C'], (tw * 0.6) / (h * 0.35)); scr.position.set(-w / 2 + tw / 2, 0, d / 2 + 0.3); scr.scale.set(tw * 0.6, h * 0.35, 1); g.add(scr); }
 }
 
-function screen(lines, colors = ['#0b0f14', '#9fe0ff']) {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 300; const x = cv.getContext('2d');
-  x.fillStyle = colors[0]; x.fillRect(0, 0, 512, 300); x.fillStyle = colors[1]; x.font = 'bold 54px system-ui'; x.textAlign = 'center';
-  lines.slice(0, 4).forEach((l, i) => x.fillText(String(l), 256, 70 + i * 66));
+function screen(lines, aspect = 1.7, colors = ['#0b0f14', '#9fe0ff']) {
+  // canvas follows the panel's width/height so text is not stretched
+  const cw = 512, ch = Math.round(Math.min(2048, Math.max(128, cw / aspect))), n = Math.min(lines.length, 6) || 1;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d'), fs = Math.min(64, ch / (n + 1));
+  x.fillStyle = colors[0]; x.fillRect(0, 0, cw, ch); x.fillStyle = colors[1]; x.font = `bold ${fs}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.slice(0, 6).forEach((l, i) => x.fillText(String(l), cw / 2, ch * (i + 1) / (n + 1)));
   const m = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide});
   return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
 }
@@ -174,7 +178,7 @@ function radiator(g, w, h, d, o) {
 
 function display(g, w, h, d, o) {
   g.add(boxM(w, h, d, mat(o.color || '#eceae6', {r: 0.5})));
-  const s = screen(o.text || ['CPU', 'GPU', 'RAM']); s.scale.set(w * 0.92, h * 0.88, 1); s.position.z = d / 2 + 0.3; g.add(s);
+  const s = screen(o.text || ['CPU', 'GPU', 'RAM'], w / h); s.scale.set(w * 0.92, h * 0.88, 1); s.position.z = d / 2 + 0.3; g.add(s);
 }
 
 const GEN = {fan, cooler, motherboard, ram, gpu, psu, radiator, display, box: (g, w, h, d, o) => g.add(boxM(w, h, d, mat(o.color || '#7d8590')))};
@@ -234,7 +238,7 @@ document.getElementById('panel').innerHTML = `
   <h2>${L.checks}</h2>
   ${DATA.checks.length ? `<table><thead><tr><th>${L.pair}</th><th>${L.gap}</th><th>${L.verdict}</th></tr></thead><tbody>${DATA.checks.map(c =>
     `<tr><td>${name(c.a)} / ${c.b === 'case' ? '—' : name(c.b)}${c.label ? `<br><span style="color:var(--muted)">${esc(c.label)}</span>` : ''}</td>
-     <td>${c.gap < 0 ? `${L.conflict} ${(-c.gap).toFixed(1)}` : c.gap.toFixed(1)} ${L.mm}</td><td class="${verdictClass(c.verdict)}">${esc(vtext(c.verdict))}<br><span style="color:var(--muted)">${L.basis} : ${esc(c.basis)}</span></td></tr>`).join('')}</tbody></table>` : `<p>${L.none}</p>`}
+     <td>${c.gap < 0 ? `${L.conflict} ${(-c.gap).toFixed(1)}` : c.gap.toFixed(1)} ${L.mm}</td><td class="${verdictClass(c.verdict)}">${esc(vtext(c.verdict))}<br><span style="color:var(--muted)">${L.basis} : ${esc(btext(c.basis))}</span></td></tr>`).join('')}</tbody></table>` : `<p>${L.none}</p>`}
   <h2>${L.legend}</h2>
   <div><span class="sw" style="background:#8a8f96"></span>${L.official}</div>
   <div><span class="sw" style="background:#6f8fd8"></span>${L.photo}</div>
@@ -257,7 +261,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   let o = hit?.object; while (o && !o.userData?.id) o = o.parent;
   if (!o) { tip.style.display = 'none'; return; }
   const p = o.userData; tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px';
-  tip.innerHTML = `<strong>${esc(p.name || p.id)}</strong><br>${p.type !== 'cable' ? p.dims.map(x => +x.toFixed(1)).join(' × ') + ' mm<br>' : ''}${L.basis} : ${esc(p.chain)}${p.source ? '<br>' + esc(p.source) : ''}`;
+  tip.innerHTML = `<strong>${esc(p.name || p.id)}</strong><br>${p.type !== 'cable' ? p.dims.map(x => +x.toFixed(1)).join(' × ') + ' mm<br>' : ''}${L.basis} : ${esc(btext(p.chain))}${p.source ? '<br>' + esc(p.source) : ''}`;
 });
 
 const panelEl = document.getElementById('panel'), toggle = document.getElementById('toggle');

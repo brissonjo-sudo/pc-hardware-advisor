@@ -207,6 +207,11 @@ def gap(a, b):
     return round(math.sqrt(sum(max(0.0, s) ** 2 for s in sep)), 1)
 
 
+def same_row(a, b):
+    """Two fans on case mounts of the same panel touch by design: never listed unless they overlap."""
+    return a["type"] == b["type"] == "fan" and a.get("parent") in (None, "case") and b.get("parent") in (None, "case")         and a["frame"][2] == b["frame"][2]
+
+
 def verdict(g, chain):
     if chain in ("other-model", "assumed"):
         return "not verified"
@@ -231,6 +236,8 @@ def checks(placed, case, explicit):
         if frozenset((a["id"], b["id"])) in seen or a.get("parent") == b["id"] or b.get("parent") == a["id"]:
             continue
         g = gap(a, b)
+        if g >= 0 and same_row(a, b):
+            continue
         if g < NEAR_MM:
             ch = worst(a["chain"], b["chain"])
             rows.append({"a": a["id"], "b": b["id"], "label": "", "gap": g, "basis": ch, "verdict": verdict(g, ch)})
@@ -288,6 +295,8 @@ FIXTURE = {
         {"id": "fan", "type": "fan", "dims": [120, 120, 25], "dims_basis": "official", "on": "cooler", "anchor": "fan-far"},
         {"id": "ram", "type": "ram", "dims": [7, 133, 43], "dims_basis": "official", "on": "mb", "anchor": "dimm1"},
         {"id": "big", "type": "box", "dims": [50, 50, 50], "dims_basis": "official", "center": [30, 30, 30], "pos_basis": "official"},
+        {"id": "row1", "type": "fan", "dims": [120, 120, 25], "dims_basis": "official", "center": [60, 380, 300], "frame": {"normal": "-y", "up": "+z"}, "pos_basis": "official"},
+        {"id": "row2", "type": "fan", "dims": [120, 120, 25], "dims_basis": "official", "center": [60, 380, 180], "frame": {"normal": "-y", "up": "+z"}, "pos_basis": "official"},
         {"id": "far", "type": "box", "dims": [10, 10, 10], "dims_basis": "official", "center": [30, 30, 62], "pos_basis": "official"},
     ],
     "checks": [{"a": "ram", "b": "fan", "label": "RAM under the cooler fan"}],
@@ -300,6 +309,7 @@ def self_test():
     ram_fan = got[("ram", "fan")]
     assert ram_fan["gap"] < 0 and ram_fan["verdict"] == "not verified", ram_fan  # 43 mm module, 42 mm clearance of another model
     assert got[("big", "far")]["verdict"] == "fits" and 0 < got[("big", "far")]["gap"] < NEAR_MM, got[("big", "far")]
+    assert ("row1", "row2") not in got and ("row2", "row1") not in got, "touching fans of one row listed"
     mb = next(p for p in data["parts"] if p["id"] == "mb")
     assert mb["frame"][0] == (0, 0, -1) and mb["chain"] == "standard", mb
     try:

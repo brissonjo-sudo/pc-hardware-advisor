@@ -67,7 +67,7 @@ Every dimension and every position carries a basis. The script propagates the wo
 | `gpu` | length, height, thickness | none | `fans`, `white` |
 | `psu` | width, height, depth | none | `color` |
 | `radiator` | length, width, thickness | none | `color` |
-| `display` | width, height, thickness | none | `text` (lines) |
+| `display` | width, height, thickness; `up` is the direction of the screen's top edge, so its text reads upright | none | `text` (lines) |
 | `box` | any block (SSD, hub, reservoir) | none | `color` |
 | `cable` | no `dims`; `"points": [[x, y, z], ...]` in world mm | none | `width`, `color` |
 
@@ -93,7 +93,7 @@ The script lists every pair of checked parts closer than 5 mm (plugin heuristic,
 "checks": [{"a": "ram1", "b": "cooler-fan", "label": "memory under the cooler fan"}]
 ```
 
-A parent and its direct child are never checked against each other. The gap is the clear distance between the two bounding boxes; a negative gap is the overlap depth. Decorative detail (blades, fins, heatpipes, slots, heatsinks drawn on a board) is never checked: only the `dims` boxes are.
+A parent and its direct child are never checked against each other, nor two fans on case mounts facing the same way (one row) unless they overlap. The gap is the clear distance between the two bounding boxes; a negative gap is the overlap depth. Decorative detail (blades, fins, heatpipes, slots, heatsinks drawn on a board) is never checked: only the `dims` boxes are.
 
 ## Generic example
 

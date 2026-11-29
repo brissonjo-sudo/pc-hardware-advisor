@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-11-30
+
+### Fixed
+
+- `model-build` viewer: bases shown in French when the page is French (`assumed` read "supposée"); screen text no longer stretched (canvas follows the panel's proportions).
+- `render_build.py`: two fans on case mounts of the same panel are no longer listed as a near pair when they only touch; an overlap is still listed. Self-test covers it.
+- `scene-schema.md`: a display's `up` is the direction of its top edge.
+
 ## [0.9.0] - 2026-11-30
 
 ### Added
