@@ -9,7 +9,7 @@ Use this file to run the pair checks of `check-compatibility` in order. "Shared"
 | Verdict | Definition |
 |---|---|
 | Compatible | Every value is sourced and inside the limit, no open action. |
-| Compatible with conditions | Works if one named action is done or one named limit is accepted (BIOS version, manual setting, adapter, lower speed, manual page to check). The action is exact and testable. |
+| Compatible with conditions | Works if one named action is done or one named limit is accepted (BIOS version, manual setting, adapter, lower speed). The action is exact and testable. A page still to read is not a condition: the pair stays Not verified. |
 | Incompatible | A hard blocker: no action short of replacing a part fixes it. Name the blocker. |
 | Not verified | A value could not be sourced (blocked page, missing model, no data in references). Never counts as compatible. Say what would settle it. |
 
