@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
+### Added
+
+- Skill `model-build`: an interactive scale 3D model of a planned or owned build. Part dimensions and mounting positions come from the makers' pages and manuals, researched as their own step, then photos of real builds of the same case; every value carries a basis (official, standard, photo, other-model, assumed).
+- `skills/model-build/scripts/render_build.py` (Python, standard library only): validates the scene, places each part on its anchors (case mounts, socket, memory and PCIe slots, cooler fan faces), computes every clearance from the sourced boxes, prints the checks table and writes one HTML page. Bases: official, standard, secondary (retailer, review or snippet for the exact model), photo, other-model, assumed; a check whose chain holds an other-model or assumed value is `not verified` whatever its gap. `--self-test` runs in CI.
+- `skills/model-build/assets/build-viewer.html`: three.js 0.160.0 template with recognisable parts (fans with blades and lit rings, twin-tower coolers with fins and heatpipes, board with socket, slots and heatsinks, memory, graphics card, power supply, radiator, screen, cables), conflict volumes, dashed outlines for unsourced values, views, part toggles, French and English labels.
+- `skills/model-build/references/scene-schema.md`: axes, bases, case mounts, part types, anchors and checks.
+- Case 40 `model-build-fit` (French).
+
+### Changed
+
+- `check-compatibility` routes a scale 3D model to `model-build`; README, translations, build and content checks count nine skills; CONNECTORS lists the shell and page publishing used by `model-build`.
+
 ## [0.8.41] - 2026-11-29
 
 ### Fixed

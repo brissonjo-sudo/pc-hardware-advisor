@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED_DIRS = {".git", ".github", "tests", "research", "scripts", "dist", "graphify-out", ".claude", ".codex-plugin", ".agents"}
 EXCLUDED_FILES = {"DECISIONS.md", "ORCHESTRATION.md", "REPORT.md", "AUDIT.md", "CLAUDE.md", ".gitignore", "requirements-dev.txt"}
-REQUIRED = [".claude-plugin/plugin.json", "README.md", "LICENSE", "CONNECTORS.md", "agents/price-scout.md"]
+REQUIRED = [".claude-plugin/plugin.json", "README.md", "LICENSE", "CONNECTORS.md", "agents/price-scout.md",
+            "skills/model-build/assets/build-viewer.html", "skills/model-build/scripts/render_build.py"]
 
 
 def included(rel: Path) -> bool:
@@ -29,7 +30,7 @@ def build() -> Path:
     skills = [n for n in names if n.startswith("skills/") and n.endswith("/SKILL.md")]
     assert not missing, f"missing: {missing}"
     assert not leaked, f"dev-only files leaked: {leaked}"
-    assert len(skills) == 8, f"expected 8 skills, got {skills}"
+    assert len(skills) == 9, f"expected 9 skills, got {skills}"
     print(f"{out} : {len(names)} files, {out.stat().st_size} bytes")
     return out
 

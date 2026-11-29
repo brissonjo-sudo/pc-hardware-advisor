@@ -7,7 +7,7 @@ Vault : dossier `02-Projects/pc-hardware-advisor/` du vault de mémoire local de
 
 ## Spécifique au projet
 
-- Plugin Claude Code / Cowork, contenu Markdown uniquement (skills, références, agent).
+- Plugin Claude Code / Cowork, contenu Markdown (skills, références, agent). Seule exception : `skills/model-build/` livre un gabarit HTML three.js et un script Python sans dépendance (D112).
 - Langue du paquet : anglais. Fichiers de pilotage (`DECISIONS.md`, `ORCHESTRATION.md`, `REPORT.md`) : français, sans tiret cadratin.
 - Licence : PolyForm Noncommercial 1.0.0. Ne jamais écrire « open source » ni MIT.
 - Dépendance des contrôles : `python -m pip install -r requirements-dev.txt` (PyYAML)

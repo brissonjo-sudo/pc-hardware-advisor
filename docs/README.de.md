@@ -12,7 +12,7 @@ Claude antwortet in der Sprache, in der du schreibst. Teilenamen, SKUs und Einhe
 
 ## Was es leistet
 
-Acht Skills und ein Sub-Agent.
+Neun Skills und ein Sub-Agent.
 
 - **`hunt-prices`**: findet den besten Endpreis (geliefert, inklusive MwSt., Zöllen und Versand) für ein exakt bestimmtes Produkt, weltweit. Direkte Händler stehen an erster Stelle, Marktplätze werden separat aufgeführt, und jede Zeile hat eine Spalte für die Verlässlichkeit. Der Skill nutzt den Agenten `price-scout`, um mehrere Shops parallel auszulesen.
 - **`check-compatibility`**: gibt paarweise Urteile zwischen Teilen ab: kompatibel, kompatibel mit Bedingungen oder inkompatibel. Ein bedingtes Urteil nennt die genaue Bedingung und die Quelle.
@@ -22,6 +22,7 @@ Acht Skills und ein Sub-Agent.
 - **`track-price`**: richtet geplante Preisprüfungen ein, benachrichtigt dich nur, wenn der Preis unter deine Schwelle fällt, und führt eine Verlaufsdatei. Er kauft nie.
 - **`find-deals`**: prüft ein Angebot, das du mitbringst, für ein neues oder generalüberholtes Teil: Ist es heute wirklich günstiger als bei anderen Händlern, und ist der Kauf sicher? Ein unsicheres Angebot wird unabhängig vom Rabatt ausgeschlossen. Bei Grafikkarten zeigt es den Preisverlauf als Kontext.
 - **`plan-upgrade`**: nennt für einen PC, den du schon besitzt, das Teil, das deine Nutzung begrenzt, ordnet die Aufrüstungen, prüft jede gegen die behaltenen Teile und sagt, was die Plattform später erlaubt. Es erfindet nie einen Leistungsgewinn.
+- **`model-build`**: erstellt ein interaktives, maßstabsgetreues 3D-Modell eines geplanten oder vorhandenen Builds mit erkennbaren Teilen, aus den Maßen jedes Teils und den Einbaupositionen aus den Herstellerhandbüchern (danach aus Fotos echter Builds im selben Gehäuse). Jeder Abstand wird aus den belegten Maßen berechnet; ein Abstand, der auf dem Wert eines anderen Modells oder einer angenommenen Position beruht, wird als nicht geprüft angezeigt.
 - **`price-scout`** (Agent): liest mehrere Händler- oder Marktplatzseiten für ein exakt bestimmtes Teil aus und liefert normalisierte Preiszeilen ohne Analyse. `hunt-prices` startet ihn.
 
 Nicht im Umfang enthalten: Konsolen, Smartphones, Tablets, Laptops als Produkte sowie alles, was kauft oder Verkäufer kontaktiert.
