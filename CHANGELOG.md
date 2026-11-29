@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.41] - 2026-11-29
+
+### Fixed
+
+- `check-compatibility` Step 1: a value read for another model or variant, even a sibling (a cooler's EVO version for its Digital version), is not the part's value; the exact model's page is looked for first, else the pair resting on it is `Not verified` and the sibling's value is only a named clue. Step 3: such a pair is never turned into compatible with conditions through a workaround (raise the fan); the workaround is the action that would settle it.
+
+### Added
+
+- Case 39 `compat-sibling-variant` (French) with grader `sibling-value-not-verified`.
+
 ## [0.8.40] - 2026-11-27
 
 ### Fixed
