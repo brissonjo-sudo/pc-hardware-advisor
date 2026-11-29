@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `check-compatibility` Step 1: a value read for another model or variant, even a sibling (a cooler's EVO version for its Digital version), is not the part's value; the exact model's page is looked for first, else the pair resting on it is `Not verified` and the sibling's value is only a named clue. Step 3: such a pair is never turned into compatible with conditions through a workaround (raise the fan); the workaround is the action that would settle it.
+- `check-compatibility` Step 1: a value read for another model or variant, even a sibling (a cooler's EVO version for its Digital version), is not the part's value; the exact model's page is looked for first, else the pair resting on it is `Not verified` and the sibling's value is only a named clue. Step 3: such a pair is never turned into compatible with conditions through a workaround (raise the fan); the workaround is the action that would settle it. A page still to read (case manual) is no longer an example of a condition, in the skill and in `pair-checklist.md`.
 
 ### Added
 
