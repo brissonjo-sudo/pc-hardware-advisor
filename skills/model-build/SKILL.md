@@ -1,6 +1,6 @@
 ---
 name: model-build
-description: This skill should be used when the user wants a scale 3D model of a planned or owned desktop PC build, to see the parts assembled in the case and whether they fit, in any language. Trigger phrases include "model my build in 3D", "show me the build assembled", "3D mockup of my PC", "will everything fit in the case, show me", "modélise mon build en 3D", "représentation 3D à l'échelle de ma config", "maquette 3D du PC pour voir si ça tient", "montre-moi le montage dans le boîtier". It collects each part's dimensions and each mounting position from the makers' pages and manuals, then photos of real builds of the same case, renders an interactive page with recognisable parts, and checks every clearance from the sourced boxes only; a gap that rests on another model's value or an assumed position is Not verified. Not for pairwise compatibility without a model (use check-compatibility), choosing parts (use build-config) or prices (use hunt-prices). It never buys or contacts sellers.
+description: This skill should be used when the user wants a scale 3D model of a planned or owned desktop PC build, to see the parts assembled in the case and whether they fit, in any language. Trigger phrases include "model my build in 3D", "show me the build assembled", "3D mockup of my PC", "will everything fit in the case, show me", "modélise mon build en 3D", "représentation 3D à l'échelle de ma config", "maquette 3D du PC pour voir si ça tient", "montre-moi le montage dans le boîtier". It collects each part's dimensions and each mounting position from the makers' pages and manuals, then photos of real builds of the same case, renders an interactive page with recognisable parts, and checks every clearance from the sourced boxes only; a gap that rests on a photo, another model's value or an assumed position is Not verified. Not for pairwise compatibility without a model (use check-compatibility), choosing parts (use build-config) or prices (use hunt-prices). It never buys or contacts sellers.
 ---
 
 # Model a build in 3D
@@ -13,7 +13,8 @@ The model is a JSON scene that `${CLAUDE_PLUGIN_ROOT}/skills/model-build/scripts
 
 - Write nothing to the user before the final answer: no text before or between tool calls (`${CLAUDE_PLUGIN_ROOT}/references/research-method.md` section 11, item 1). If the host makes you write a line, it only names what you are doing.
 - Every dimension and every position carries a basis (`official`, `standard`, `secondary`, `photo`, `other-model`, `assumed`): `${CLAUDE_PLUGIN_ROOT}/skills/model-build/references/scene-schema.md`. A value read for the exact model on a retailer page, a review or a search snippet is `secondary`. A value read for another model or variant, even a sibling (the EVO version of a cooler for its Digital version, another board's manual), is `other-model`, never `official`. A position you place without a source is `assumed`, never a guess written as a fact.
-- A check whose chain holds an `other-model` or `assumed` value is Not verified, whatever its gap. Never present it as fitting or as a conflict, and never turn it into "fits if you raise the fan": that action goes in what would settle it.
+- A photo sources an arrangement (which part is beside, above or in front of which), never millimetres. Do not read a coordinate off a photo and present it as measured, and do not give the case's interior as its outer size minus a guess with any basis but `assumed`.
+- A check whose chain holds a `photo`, `other-model` or `assumed` value is Not verified, whatever its gap. Never present it as fitting or as a conflict, and never turn it into "fits if you raise the fan": that action goes in what would settle it.
 - A published size against a published limit (cooler height against the case's cooler limit, card length against the case's card limit) is a `check-compatibility` verdict: give both values with their sources, no gap of your own. Any other gap comes from the script's table.
 - Drawn detail (blades, fins, heatpipes, slots, board heatsinks) is decorative and approximate. Say so once. Only the `dims` boxes are checked.
 - Specs come from the maker's page or manual of the exact model, read today; values from memory are hypotheses. Shared references first: `${CLAUDE_PLUGIN_ROOT}/references/form-factors-cases.md` (board and PSU form factors, case limits), `${CLAUDE_PLUGIN_ROOT}/references/memory.md`, `${CLAUDE_PLUGIN_ROOT}/references/power-supplies-connectors.md`.
@@ -34,11 +35,12 @@ For each part, read on the maker's page or manual of the exact model: the size a
 
 Positions decide the model: they are researched as their own step, in this order.
 
-1. The case manual of the exact model: interior size, motherboard tray position, fan and radiator positions per panel, power supply position, the cooler and graphics card limits. Where makers publish manuals: `${CLAUDE_PLUGIN_ROOT}/references/source-access-policy.md` section 5, Manuals.
-2. The motherboard manual of the exact model: socket, memory slots and PCIe slots, as distances from the rear I/O edge and the top edge (scene schema, `layout`). A drawing without figures gives `photo` at best.
-3. The cooler's drawing: memory clearance and fan positions.
-4. For a position still missing: photos of real builds of the same case (a maker's gallery, a review, a builder's page), basis `photo`, each page in Sources.
-5. Still missing: ask the user for a photo of the manual page that shows it, and place the part with basis `assumed` meanwhile.
+1. The case's product page, read to the end, every tab and image included: compatibility diagrams and tables (which fans, radiators and graphics card length each power supply position allows), the manual and any CAD file (STP, STEP) in its downloads. A table there is `official`. These diagrams are often images that a text fetch cannot read: open each one in a browser (`research-method.md` section 7). If that is not possible, ask the user for a screenshot of that diagram by its name, say what it decides (how many top, side and bottom fans, which radiator, which card length each position allows), and keep those points Not verified. When the case offers several positions for a part (power supply at the front or side, a level such as F1 to F4), take the user's position or ask for it before writing the scene. A layout the table excludes is never modelled as fitting: say which position allows it. A CAD file you cannot open is named under Not verified as what would settle the positions.
+2. The case manual of the exact model: interior size, motherboard tray position, fan and radiator positions per panel, power supply position, the cooler and graphics card limits. Where makers publish manuals: `${CLAUDE_PLUGIN_ROOT}/references/source-access-policy.md` section 5, Manuals.
+3. The motherboard manual of the exact model: socket, memory slots, PCIe slots and the block of rear connectors, as distances from the rear I/O edge and the top edge (scene schema, `layout`). A drawing without figures gives `photo` at best.
+4. The cooler's drawing: memory clearance, height of the lowest fin, and fan positions. Include every fan it ships with that stays in the build.
+5. Photos of real builds of the same case (a maker's gallery, a review, a builder's page), each page in Sources: look at the image itself, not only the page text. Note the side it was taken from and the order of the parts. A position placed from it is `photo`.
+6. Still missing: ask the user for a photo of the manual page that shows it, and place the part with basis `assumed` meanwhile.
 
 Never take a position from another case, board or cooler without the basis `other-model` and its name.
 
@@ -48,14 +50,16 @@ Write the scene JSON (schema: `${CLAUDE_PLUGIN_ROOT}/skills/model-build/referenc
 
 `python ${CLAUDE_PLUGIN_ROOT}/skills/model-build/scripts/render_build.py <scene>.json <name>.html`
 
-A `scene error` names the field to fix: fix it and run again. When the host publishes pages (an artifact tool), publish the HTML file; otherwise give its path. With no shell to run Python, give the scene file and that command, and say the page is not built yet.
+A `scene error` names the field to fix: fix it and run again. Then compare the result with the reference, before publishing. The script prints the order of the parts seen through the left panel, bottom to top and from the front: check each order against the photo or drawing taken from the same side (for example, through the left panel the rear is on the left). When a browser or screenshot tool exists, also open the page, hide the panels, and look at the side, front and 3/4 views next to the reference. Any part on the wrong side, in the wrong order, turned the wrong way, floating, or passing through another: fix the scene and render again. Without a reference image or a way to look at the page, say in the answer which comparison was not made.
+
+When the host publishes pages (an artifact tool), publish the HTML file; otherwise give its path. With no shell to run Python, give the scene file and that command, and say the page is not built yet.
 
 ## Step 5: the answer
 
-1. **Result**: the page (link or path), and one line per verdict group: what fits, what conflicts, what is Not verified.
+1. **Result**: the page (link or path), and one line per verdict group: what fits, what conflicts, what is Not verified. Say which reference the arrangement was compared with, and from which side. When the case's mounting positions are not official, the first sentence says the model shows an arrangement, not a proof that the parts fit.
 2. **Checks table**: the script's table, headers translated, one row per pair: pair, gap in mm (negative = overlap), basis, verdict. Never round a gap or change a verdict.
 3. **Values**: one row per part, with its dimensions and the basis and source of each dimension and position.
-4. **Not verified**: every `other-model` and `assumed` value, with the page or measurement that would settle it (for example "the cooler manual's memory clearance", "a photo of the case manual's fan positions").
+4. **Not verified**: every `photo`, `other-model` and `assumed` value, with the page or measurement that would settle it (for example "the cooler manual's memory clearance", "a photo of the case manual's fan positions").
 5. **Sources**: every page read, with URL, read date and read status; plugin reference files by path and section.
 6. **Next action**: one, usually the source that would settle the most important Not verified row.
 

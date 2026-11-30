@@ -6,6 +6,8 @@ Usage:
 
 Standard library only. Units are millimetres. World axes: x left to right seen from the front,
 y bottom to top, z front to back; the origin is the front-bottom-left corner of the case interior.
+These axes are left-handed, so a part seen face-on (normal towards the viewer) has right = normal x up.
+The viewer flips z once for three.js, which is right-handed. Any other chirality draws a mirror image.
 """
 import json
 import math
@@ -39,21 +41,22 @@ def cross(a, b):
 
 
 def axis(name, where):
-    if isinstance(name, (list, tuple)) and len(name) == 3:
-        return tuple(name)
     if name not in AXES:
         raise SceneError(f"{where}: axis must be one of {sorted(AXES)}, got {name!r}")
     return AXES[name]
 
 
 def frame(spec, where, default=("+x", "+y", "+z")):
-    """Return (right, up, normal) unit axes; right defaults to up x normal."""
+    """Return (right, up, normal) unit axes; right is always normal x up, or the part would be mirrored."""
     spec = spec or {}
     up = axis(spec.get("up", default[1]), where)
     normal = axis(spec.get("normal", default[2]), where)
-    right = axis(spec["right"], where) if "right" in spec else cross(up, normal)
-    if sum(abs(c) for c in cross(up, normal)) == 0 or abs(sum(r * c for r, c in zip(right, cross(up, normal)))) != 1:
-        raise SceneError(f"{where}: up, normal and right must be three different axes")
+    right = cross(normal, up)
+    if right == (0, 0, 0):
+        raise SceneError(f"{where}: up and normal must be different axes")
+    if "right" in spec and axis(spec["right"], where) != right:
+        expected = next(k for k, v in AXES.items() if v == right)
+        raise SceneError(f"{where}: right {spec['right']!r} mirrors the part; with this up and normal it is {expected!r}")
     return right, up, normal
 
 
@@ -109,9 +112,23 @@ def anchors(part):
         faces = {"fan-io": (0, mul(r, -1)), "fan-far": (w, r), "fan-mid": (w / 2, r)}  # io: the face toward the board's I/O edge
         for name, (u, out_dir) in faces.items():
             p = to_world(part, u, h / 2, n_edge)
-            right = cross(nn, out_dir)
+            right = cross(out_dir, nn)
             out[name] = (p, (right, nn, out_dir), [0, n_align, 0 if name == "fan-mid" else 1], b)
     return out
+
+
+def io_block(mb):
+    """The rear connectors as a checked box. Without layout.io the default box is checked, as assumed."""
+    io = mb.get("opts", {}).get("layout", {}).get("io", {})
+    depth, length, height = positive(io.get("size", [28, 150, 38]), 3, f"{mb['id']} layout io size")
+    r, up, nn = mb["frame"]
+    _, h, d = mb["dims"]
+    center = to_world(mb, depth / 2, h - io.get("from_top", 10) - length / 2, d + height / 2)
+    known = "size" in io and "from_top" in io
+    return {"id": f"{mb['id']}-io", "name": f"{mb.get('name', mb['id'])}: I/O", "type": "box",
+            "dims": (depth, length, height), "frame": mb["frame"], "center": center,
+            "chain": worst(mb["chain"], basis(io.get("basis") if known else "assumed", f"{mb['id']} layout io")),
+            "parent": mb["id"], "check": True, "opts": {"color": "#8d9299"}}
 
 
 def place(parts_in, case):
@@ -136,6 +153,8 @@ def place(parts_in, case):
             part = resolve(raw, by_id)
             by_id[part["id"]] = (part, anchors(part) if part["type"] != "cable" else {})
             placed.append(part)
+            if part["type"] == "motherboard" and part["check"]:
+                placed.append(io_block(part))
             pending.remove(raw)
             progressed = True
         if not progressed:
@@ -198,6 +217,22 @@ def box(part):
     return [part["center"][i] - half[i] for i in range(3)], [part["center"][i] + half[i] for i in range(3)]
 
 
+def pair_gap(a, b):
+    """Gap and basis of a pair. Memory against a tower cooler uses the fin stack, not the cooler's full box."""
+    chain = worst(a["chain"], b["chain"])
+    cooler = next((p for p in (a, b) if p["type"] == "cooler"), None)
+    if cooler is None or "ram" not in (a["type"], b["type"]):
+        return gap(a, b), chain
+    fins = cooler.get("opts", {}).get("fin_clearance")
+    if not fins:
+        return gap(a, b), "assumed"  # the full box says nothing about the overhang
+    w, h, d = cooler["dims"]
+    cut = min(positive([fins.get("value")], 1, f"{cooler['id']} fin_clearance")[0], d - 1)
+    stack = dict(cooler, dims=(w, h, d - cut), center=add(cooler["center"], mul(cooler["frame"][2], cut / 2)))
+    fins_basis = basis(fins.get("basis"), f"{cooler['id']} fin_clearance")
+    return gap(stack, b if cooler is a else a), worst(chain, fins_basis)
+
+
 def gap(a, b):
     """Positive: clear distance in mm. Negative: overlap depth (smallest axis of the intersection)."""
     (a0, a1), (b0, b1) = box(a), box(b)
@@ -213,11 +248,9 @@ def same_row(a, b):
 
 
 def verdict(g, chain):
-    if chain in ("other-model", "assumed"):
+    if chain in ("photo", "other-model", "assumed"):  # a photo shows an arrangement, not millimetres
         return "not verified"
-    state = "conflict" if g < 0 else "fits"
-    note = {"secondary": " (secondary source)", "photo": " (estimate from photo)"}.get(chain, "")
-    return state + note
+    return ("conflict" if g < 0 else "fits") + (" (secondary source)" if chain == "secondary" else "")
 
 
 def checks(placed, case, explicit):
@@ -228,18 +261,16 @@ def checks(placed, case, explicit):
         a, b = ids.get(c.get("a")), ids.get(c.get("b"))
         if not (a and b):
             raise SceneError(f"check {c}: 'a' and 'b' must be checked part ids")
-        g = gap(a, b)
-        rows.append({"a": a["id"], "b": b["id"], "label": c.get("label", ""), "gap": g,
-                     "basis": worst(a["chain"], b["chain"]), "verdict": verdict(g, worst(a["chain"], b["chain"]))})
+        g, ch = pair_gap(a, b)
+        rows.append({"a": a["id"], "b": b["id"], "label": c.get("label", ""), "gap": g, "basis": ch, "verdict": verdict(g, ch)})
         seen.add(frozenset((a["id"], b["id"])))
     for a, b in combinations(solid, 2):
         if frozenset((a["id"], b["id"])) in seen or a.get("parent") == b["id"] or b.get("parent") == a["id"]:
             continue
-        g = gap(a, b)
+        g, ch = pair_gap(a, b)
         if g >= 0 and same_row(a, b):
             continue
         if g < NEAR_MM:
-            ch = worst(a["chain"], b["chain"])
             rows.append({"a": a["id"], "b": b["id"], "label": "", "gap": g, "basis": ch, "verdict": verdict(g, ch)})
     W, H, D = case["inner"]
     for p in solid:
@@ -271,6 +302,16 @@ def table(rows):
     return "\n".join(lines)
 
 
+def arrangement(parts):
+    """The order of the parts as a viewer sees them, to compare with a photo taken from the same side."""
+    solid = [p for p in parts if p["type"] != "cable"]
+
+    def order(i, reverse=False):
+        return ", ".join(p["id"] for p in sorted(solid, key=lambda p: p["center"][i], reverse=reverse))
+    return (f"Through the left panel, left (rear) to right (front): {order(2, True)}\n"
+            f"Bottom to top: {order(1)}\nFrom the front, left to right: {order(0)}")
+
+
 def render(scene_path, out_path):
     scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
     data, rows = build(scene)
@@ -280,7 +321,7 @@ def render(scene_path, out_path):
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     Path(out_path).write_text(template.replace(MARKER, payload), encoding="utf-8")
     print(table(rows))
-    print(f"\nWrote {out_path}")
+    print(f"\n{arrangement(data['parts'])}\n\nWrote {out_path}")
 
 
 FIXTURE = {
@@ -312,6 +353,23 @@ def self_test():
     assert ("row1", "row2") not in got and ("row2", "row1") not in got, "touching fans of one row listed"
     mb = next(p for p in data["parts"] if p["id"] == "mb")
     assert mb["frame"][0] == (0, 0, -1) and mb["chain"] == "standard", mb
+    for p in data["parts"]:
+        r, up, nn = p["frame"]
+        assert r == cross(nn, up), f"{p['id']} is mirrored: {p['frame']}"
+    assert any(p["id"] == "mb-io" for p in data["parts"]), "no I/O block"
+    assert verdict(50, "photo") == verdict(-50, "photo") == "not verified", "a photo gave a verdict in mm"
+    up_front = {"dims": (100, 100, 150), "frame": (AXES["-z"], AXES["+y"], AXES["-x"]), "center": (0, 0, 0)}
+    tower = dict(up_front, id="c", type="cooler", chain="official", opts={})
+    stick = dict(up_front, id="r", type="ram", chain="official", dims=(8, 90, 35), center=(57.5, 0, 0))
+    assert pair_gap(tower, stick) == (gap(tower, stick), "assumed"), "overhang unknown but verdict allowed"
+    tower["opts"] = {"fin_clearance": {"value": 45, "basis": "official"}}
+    assert pair_gap(tower, stick) == (10.0, "official") == pair_gap(stick, tower), pair_gap(tower, stick)
+    for bad in ({"normal": "-x", "up": "+y", "right": "+z"}, {"normal": "+y", "up": "-y"}):
+        try:
+            frame(bad, "test")
+        except SceneError:
+            continue
+        raise AssertionError(f"frame accepted: {bad}")
     try:
         build({"case": {"inner": [1, 1, 1]}, "parts": [{"id": "x", "type": "fan", "dims": [1, 1, 1], "on": "nope", "anchor": "a"}]})
     except SceneError:

@@ -10,9 +10,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `model-build` viewer: bases shown in French when the page is French (`assumed` read "supposée"); screen text no longer stretched (canvas follows the panel's proportions).
-- `render_build.py`: two fans on case mounts of the same panel are no longer listed as a near pair when they only touch; an overlap is still listed. Self-test covers it.
-- `scene-schema.md`: a display's `up` is the direction of its top edge.
+- `model-build` drew every build as a mirror image: the scene axes are left-handed and three.js is right-handed. The viewer now flips z once; the script derives each part's `right` axis from `normal` and `up` and refuses one that would mirror the part. The self-test checks every part, and the page reports any mirrored part.
+- A `photo` basis no longer gives a verdict: a photo shows an arrangement, not millimetres. Such a check is `not verified`.
+- The motherboard's rear connectors are now a checked block (`<board id>-io`): a rear or top fan passing through them was not reported.
+- Memory against a tower cooler uses the fin stack (`fin_clearance`), not the cooler's full box; without that height the pair is `not verified`.
+- Power supply drawn with its fan on the width x depth face and its connectors inside its outline; screen text no longer stretched; bases shown in French on French pages; two fans of one row that only touch are no longer listed.
+
+### Changed
+
+- `model-build` Step 3 starts with the case's product page (compatibility diagrams and tables, manual, CAD file) and asks for the power supply position when the case offers several. Photos come after it.
+- Step 4 compares the arrangement with a reference taken from the same side before publishing; the script prints the order of the parts from each side.
+
+### Added
+
+- Case 40 grader `psu-position`; `unsourced-not-verified` covers photos.
 
 ## [0.9.0] - 2026-11-30
 
