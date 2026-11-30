@@ -75,7 +75,7 @@ claude --plugin-dir <path to this repository>
 codex plugin marketplace add brissonjo-sudo/pc-hardware-advisor
 ```
 
-尚未测试。Codex 没有子代理:价格页面逐个读取,速度较慢。定时价格跟踪需要会话中有调度工具。仓库为私有:该命令需要对仓库的 git 访问权限。
+尚未测试。Codex 没有子代理:价格页面逐个读取,速度较慢。定时价格跟踪需要会话中有调度工具。
 
 ## 更新、验证与卸载
 
@@ -91,8 +91,6 @@ claude plugin update pc-hardware-advisor@pc-hardware-advisor
 **验证。** 向 Claude 提问“你有哪些 PC 硬件相关的插件 skill？”，或运行 `claude plugin list`，查看是否有 `pc-hardware-advisor` 及其版本。
 
 **卸载。** 运行 `claude plugin uninstall pc-hardware-advisor@pc-hardware-advisor`。在 Claude 桌面应用中，请在插件设置里移除该插件。你创建的价格历史文件仍保留在你存放的位置。
-
-该仓库目前为私有，因此 marketplace 方式仅适用于有访问权限的账号；`.plugin` 文件是替代方案。
 
 ## 请求示例
 

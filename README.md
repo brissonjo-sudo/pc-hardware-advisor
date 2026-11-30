@@ -73,7 +73,7 @@ The repository is also a Codex marketplace (`.agents/plugins/marketplace.json`, 
 codex plugin marketplace add brissonjo-sudo/pc-hardware-advisor
 ```
 
-Not tested yet. Codex has no sub-agents: price pages are read one by one, which is slower. Scheduled price tracking needs a scheduler tool in the session. The repository is private: the command needs git access to it.
+Not tested yet. Codex has no sub-agents: price pages are read one by one, which is slower. Scheduled price tracking needs a scheduler tool in the session.
 
 ## Update, verify and uninstall
 
@@ -89,8 +89,6 @@ An update is offered only when the `version` in `plugin.json` changes.
 **Verify.** Ask Claude "which plugin skills do you have for PC hardware?", or run `claude plugin list` and look for `pc-hardware-advisor` and its version.
 
 **Uninstall.** Run `claude plugin uninstall pc-hardware-advisor@pc-hardware-advisor`. In the Claude desktop app, remove the plugin from the plugins settings. Price-history files you created stay where you put them.
-
-The repository is currently private, so the marketplace route works only for accounts with access to it; the `.plugin` file is the alternative.
 
 ## Example requests
 

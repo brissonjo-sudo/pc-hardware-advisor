@@ -179,5 +179,5 @@ F-1.md	evidence-self-judged-and-eval-below-threshold	F	minor	minor (AP), major (
 F-1.md	measurement-no-feedback-channel-no-signals	F	minor	minor (AP, author observes), major (CB, PB, SR)	README.md:92-94 (privacy: no telemetry, good); no issue link, contact or "tell me what bro
 F-1.md	discovery-github-metadata-unverified	F	info	info	.claude-plugin/plugin.json:5, 13-22 (description, 8 keywords, SPDX license, homepage, repo
 F-1.md	identity-homonym-and-placeholder-command	F	minor	minor	README.md:44 (`<owner/repo or local path>` placeholder before the real address at line 48)
-F-1.md	legal-contribution-terms-unreviewed-vs-private-repo	F	info	info (AP, CB), minor (PB, SR)	CONTRIBUTING.md:18 ("not reviewed by a lawyer"); REPORT.md:126-128 (cumul d'activités and 
+F-1.md	legal-contribution-terms-unreviewed-vs-private-repo	F	info	info (AP, CB), minor (PB, SR)	CONTRIBUTING.md:18 ("not reviewed by a lawyer"); REPORT.md section 7
 F-1.md	distribution-translations-unreviewed	F	info	info	README.md:96-98 and docs/README.fr.md:39-64 (install section translated, same commands; ma

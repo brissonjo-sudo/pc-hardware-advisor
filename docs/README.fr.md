@@ -75,7 +75,7 @@ Le dépôt est aussi une marketplace Codex (`.agents/plugins/marketplace.json`, 
 codex plugin marketplace add brissonjo-sudo/pc-hardware-advisor
 ```
 
-Pas encore testé. Codex n'a pas de sous-agents : les pages de prix sont lues une par une, plus lentement. Le suivi de prix planifié demande un outil de planification dans la session. Le dépôt est privé : la commande demande un accès git au dépôt.
+Pas encore testé. Codex n'a pas de sous-agents : les pages de prix sont lues une par une, plus lentement. Le suivi de prix planifié demande un outil de planification dans la session.
 
 ## Mettre à jour, vérifier et désinstaller
 
@@ -91,8 +91,6 @@ Une mise à jour n'est proposée que si la `version` de `plugin.json` change.
 **Vérifier.** Demandez à Claude « quelles skills de plugin as-tu pour le matériel PC ? », ou lancez `claude plugin list` et cherchez `pc-hardware-advisor` et sa version.
 
 **Désinstaller.** Lancez `claude plugin uninstall pc-hardware-advisor@pc-hardware-advisor`. Dans l'application de bureau Claude, retirez le plugin dans les réglages des plugins. Les fichiers d'historique de prix que vous avez créés restent là où vous les avez placés.
-
-Le dépôt est actuellement privé : la voie par place de marché ne fonctionne que pour les comptes qui y ont accès ; le fichier `.plugin` est l'alternative.
 
 ## Exemples de demandes
 

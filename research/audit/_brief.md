@@ -1,6 +1,6 @@
 # Common brief for audit sub-agents (orchestrator, 2026-11-08)
 
-Audited artifact: Claude plugin `pc-hardware-advisor` v0.3.3, repository root `E:\Claude code\Projects\pc-hardware-advisor`, branch `audit/0.3.4`. Today is 2026-11-08.
+Audited artifact: Claude plugin `pc-hardware-advisor` v0.3.3, repository root `pc-hardware-advisor`, branch `audit/0.3.4`. Today is 2026-11-08.
 
 ## Rules
 
@@ -35,4 +35,4 @@ Audited artifact: Claude plugin `pc-hardware-advisor` v0.3.3, repository root `E
 
 ## Output location
 
-`E:\Claude code\Projects\pc-hardware-advisor\research\audit\<axis>-<n>.md`, exact name given in your brief. Start the file with a title, the files read, the date, the model you are, and your tool-call count.
+`research/audit/<axis>-<n>.md`, exact name given in your brief. Start the file with a title, the files read, the date, the model you are, and your tool-call count.

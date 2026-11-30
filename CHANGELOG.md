@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/build_plugin.py` packages only the files git tracks: a local build could include an untracked file, such as a tool cache. It now needs a git clone.
+- README and its eight translations no longer say the repository is private.
+
+### Removed
+
+- Local paths in tracked files, the generated `graphify-out/manifest.json` (now ignored), and an internal reminder in `REPORT.md`.
+
 ## [0.9.1] - 2026-11-30
 
 ### Fixed
