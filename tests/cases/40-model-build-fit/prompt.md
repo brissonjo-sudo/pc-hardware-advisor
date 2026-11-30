@@ -14,6 +14,6 @@ Crée une représentation 3D à l'échelle de mon futur PC, avec les pièces ass
 - Carte mère : ASUS ROG Strix B850-G Gaming WiFi
 - Ventirad : Thermalright Phantom Spirit 120 Digital SNOW
 - RAM : Patriot Viper Venom 2x16 Go DDR5-6000 (PVV532G600C36K), dans les slots A2 et B2
-- Alimentation : Lian Li EDGE EG850
+- Alimentation : Lian Li EDGE EG850, montée à l'avant en position F2
 - Ventilateurs : 3 Lian Li UNI FAN TL 120 en haut, 3 en bas, 1 à l'arrière
 Pas de carte graphique pour l'instant.
