@@ -6,8 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-11-30
+
 ### Fixed
 
+- `model-build` no longer asks to fix a part that passes through another: that rule could lead to moving unsourced positions until the overlaps disappeared. An overlap is now a result that stays in the table, and the answer lists each position changed after the first render with the gaps it changed.
+- `model-build` reads a compatibility diagram published as an image in the browser when the user has already accepted or asked for it. Otherwise it offers the browser first; it asks only for a screenshot when no browser tool can be loaded.
+- A position that depends on a part that differs between a photographed build and the user's is `other-model`, and the answer names those parts.
+- `render_build.py` refuses a case interior that, with its walls, is larger than the published outer size (`outer`).
+- The page's language and title follow the scene.
 - `scripts/build_plugin.py` packages only the files git tracks: a local build could include an untracked file, such as a tool cache. It now needs a git clone.
 - README and its eight translations no longer say the repository is private.
 

@@ -300,6 +300,11 @@ def build(scene):
     case = scene.get("case") or {}
     case["inner"] = positive(case.get("inner"), 3, "case inner")
     case["basis"] = basis(case.get("basis"), "case basis")
+    if "outer" in case:
+        wall = positive([case.get("wall", 3)], 1, "case wall")[0]  # 3: the viewer's default
+        for name, inner, outer in zip(("width", "height", "depth"), case["inner"], positive(case["outer"], 3, "case outer")):
+            if round(inner + 2 * wall - outer, 1) > 0:
+                raise SceneError(f"case inner {name}: {inner:g} mm plus two {wall:g} mm walls is more than the outer {outer:g} mm")
     placed = place(scene.get("parts", []), case)
     rows = checks(placed, case, scene.get("checks", []))
     resolved = [{k: p.get(k) for k in ("id", "type", "name", "opts", "color", "dims", "center", "frame", "chain", "points")}
@@ -390,6 +395,14 @@ def self_test():
         except SceneError:
             continue
         raise AssertionError("a part took the id of the rear connectors")
+    shell = {"inner": [186, 300, 437], "outer": [194, 306, 443]}
+    build({"case": dict(shell)})  # 3 mm walls fit exactly
+    for bad in ({"wall": 4}, {"outer": [194, 306]}, {"wall": "4"}):
+        try:
+            build({"case": dict(shell, **bad)})
+        except SceneError:
+            continue
+        raise AssertionError(f"case accepted: {bad}")
     for bad in ({"normal": "-x", "up": "+y", "right": "+z"}, {"normal": "+y", "up": "-y"}):
         try:
             frame(bad, "test")

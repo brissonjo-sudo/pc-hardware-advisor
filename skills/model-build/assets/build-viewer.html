@@ -49,6 +49,8 @@ const VERDICT_FR = {'fits': 'passe', 'conflict': 'conflit', 'not verified': 'non
 const err = m => { document.getElementById('err').textContent = m; };
 if (!DATA) { err('No build data: render this page with render_build.py.'); throw new Error('no data'); }
 const L = T[DATA.lang] || T.en;
+document.documentElement.lang = T[DATA.lang] ? DATA.lang : 'en';
+document.title = DATA.title;
 const vtext = v => DATA.lang === 'fr' ? (VERDICT_FR[v] || v) : v;
 const BASIS_FR = {official: 'officielle', standard: 'norme', secondary: 'secondaire', photo: 'photo', 'other-model': 'autre modèle', assumed: 'supposée'};
 const btext = b => DATA.lang === 'fr' ? (BASIS_FR[b] || b) : b;
