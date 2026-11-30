@@ -17,11 +17,11 @@ Vault : dossier `02-Projects/pc-hardware-advisor/` du vault de mémoire local de
   - `--allow-tools WebFetch WebSearch` est indispensable pour les cas web : sans lui, aucune page n'est lue et le banc ne vaut rien.
   - `--ablation none` évite le bras « sans plugin » lancé par défaut (coût doublé).
   - Un seul `--case` par commande : seul le dernier est pris en compte. Lancer en arrière-plan, un cas dure 5 à 10 minutes.
-- Construire : `python scripts/build_plugin.py` (exclut tests, research, pilotage)
+- Construire : `python scripts/build_plugin.py` (fichiers suivis par git seulement, sans tests, research ni pilotage)
 - Branche par défaut : `main`
 
 ## À éviter
 
-- Pousser sur GitHub tant que la visibilité du dépôt n'est pas confirmée par Jo.
+- Écrire une donnée personnelle, un chemin local ou un lien de partage dans un fichier suivi, un commit ou une PR : le dépôt est public (D104).
 - Inventer un prix, une API, une compatibilité : tout fait porte source et date.
 - Données personnelles de Jo dans le paquet (ses machines vont dans `tests/` seulement).

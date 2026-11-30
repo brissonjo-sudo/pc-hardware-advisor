@@ -13,3 +13,5 @@ tests/results/*.html
 tests/results/*.log
 graphify-out/.graphify_python
 graphify-out/.graphify_root
+graphify-out/manifest.json
+.impeccable/

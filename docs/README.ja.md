@@ -75,7 +75,7 @@ claude --plugin-dir <このリポジトリのパス>
 codex plugin marketplace add brissonjo-sudo/pc-hardware-advisor
 ```
 
-まだテストしていません。Codex にはサブエージェントがないため、価格ページは1ページずつ読まれ、時間がかかります。定期的な価格追跡には、セッション内にスケジューラーツールが必要です。リポジトリは非公開のため、このコマンドにはリポジトリへの git アクセスが必要です。
+まだテストしていません。Codex にはサブエージェントがないため、価格ページは1ページずつ読まれ、時間がかかります。定期的な価格追跡には、セッション内にスケジューラーツールが必要です。
 
 ## 更新、確認、アンインストール
 
@@ -91,8 +91,6 @@ claude plugin update pc-hardware-advisor@pc-hardware-advisor
 **確認。** Claude に「PC ハードウェア向けのプラグイン skill は何がありますか？」と尋ねるか、`claude plugin list` を実行して `pc-hardware-advisor` とそのバージョンを探します。
 
 **アンインストール。** `claude plugin uninstall pc-hardware-advisor@pc-hardware-advisor` を実行します。Claude デスクトップアプリでは、プラグイン設定から削除します。作成した価格履歴ファイルは、保存した場所にそのまま残ります。
-
-このリポジトリは現在非公開のため、マーケットプレイス経由はアクセス権のあるアカウントでのみ動作します。代わりに `.plugin` ファイルを使えます。
 
 ## リクエストの例
 

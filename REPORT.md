@@ -127,8 +127,7 @@ Rendement : les jetons Haiku (lecture, traduction, extraction Graphify) représe
 
 ## 7. Réserves à rappeler à Jo
 
-- **Avant toute commercialisation** : vérifier auprès de la DRH ou du référent déontologue les règles de cumul d'activités et les droits sur les œuvres créées par un agent public. Ce plan ne les a pas vérifiées. Conserver la preuve que le projet a été créé sur le temps personnel, avec des moyens personnels.
 - **Protection** : un plugin fait de textes se copie facilement ; la licence PolyForm Noncommercial donne un fondement juridique, pas une protection technique.
 - **Conditions de contribution** (`CONTRIBUTING.md`) : rédigées pour le projet, non relues par un juriste.
 - **Nom** : un dépôt homonyme existe (`capybara114/pc-hardware-advisor`, site web, pas un plugin Claude) ; aucune recherche en registre de marques effectuée.
-- **Publication publique** : non faite ; le dépôt reste privé tant que Jo ne demande pas l'inverse.
+- **Publication publique** : dépôt public depuis le 2026-11-26 (D104).
