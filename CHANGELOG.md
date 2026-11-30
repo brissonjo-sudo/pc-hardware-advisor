@@ -18,12 +18,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `model-build` Step 3 starts with the case's product page (compatibility diagrams and tables, manual, CAD file) and asks for the power supply position when the case offers several. Photos come after it.
+- `model-build` Step 3 starts with the case's product page (compatibility diagrams and tables, manual, CAD file) and takes the power supply position when the case offers several. A diagram published as an image is named, with an offer to open it in the browser or a request for a screenshot. Photos come after it.
+- `model-build` always writes the scene: an unread source or an unknown position makes a value `assumed` and never stops the model. A general spec line is no longer a verdict when the maker publishes a table per configuration.
 - Step 4 compares the arrangement with a reference taken from the same side before publishing; the script prints the order of the parts from each side.
 
 ### Added
 
-- Case 40 grader `psu-position`; `unsourced-not-verified` covers photos.
+- Case 40: grader `psu-position`; the prompt now states a power supply position; `unsourced-not-verified` covers photos.
 
 ## [0.9.0] - 2026-11-30
 

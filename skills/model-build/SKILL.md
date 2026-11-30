@@ -11,6 +11,8 @@ The model is a JSON scene that `${CLAUDE_PLUGIN_ROOT}/skills/model-build/scripts
 
 ## Rules that always apply
 
+- **Always build the model.** Once the parts are known, write the scene and render it, in this answer. An unread manual, diagram, CAD file or photo, or a position the user has not chosen, makes a value `assumed`; it never stops or postpones the model. The script already keeps an unsourced value from giving a verdict.
+- Where the maker publishes a table per configuration (fans, radiators or card length for each power supply position), the general spec line ("top: 3 x 120 mm") is not a verdict for the user's configuration, anywhere in the answer. With that table unread, the point is Not verified.
 - Write nothing to the user before the final answer: no text before or between tool calls (`${CLAUDE_PLUGIN_ROOT}/references/research-method.md` section 11, item 1). If the host makes you write a line, it only names what you are doing.
 - Every dimension and every position carries a basis (`official`, `standard`, `secondary`, `photo`, `other-model`, `assumed`): `${CLAUDE_PLUGIN_ROOT}/skills/model-build/references/scene-schema.md`. A value read for the exact model on a retailer page, a review or a search snippet is `secondary`. A value read for another model or variant, even a sibling (the EVO version of a cooler for its Digital version, another board's manual), is `other-model`, never `official`. A position you place without a source is `assumed`, never a guess written as a fact.
 - A photo sources an arrangement (which part is beside, above or in front of which), never millimetres. Do not read a coordinate off a photo and present it as measured, and do not give the case's interior as its outer size minus a guess with any basis but `assumed`.
@@ -25,7 +27,7 @@ The model is a JSON scene that `${CLAUDE_PLUGIN_ROOT}/skills/model-build/scripts
 
 ## Step 1: the parts
 
-List the build as exact models: case, motherboard, CPU cooler and its fans, memory, graphics card, power supply, case fans, radiator, screen or other parts, and any extension cable shown. Take them from the conversation or the user's list. Ask only for what is missing, in one message (`research-method.md` section 12). A part the user has not chosen yet is left out and named.
+List the build as exact models: case, motherboard, CPU cooler and its fans, memory, graphics card, power supply, case fans, radiator, screen or other parts, and any extension cable shown, plus the mounting position of a part the case can take in several places (power supply at the front or side, and its level). Take them from the conversation or the user's list. Ask only for what is missing, in one message (`research-method.md` section 12). A part the user has not chosen yet is left out and named.
 
 ## Step 2: dimensions
 
@@ -35,12 +37,12 @@ For each part, read on the maker's page or manual of the exact model: the size a
 
 Positions decide the model: they are researched as their own step, in this order.
 
-1. The case's product page, read to the end, every tab and image included: compatibility diagrams and tables (which fans, radiators and graphics card length each power supply position allows), the manual and any CAD file (STP, STEP) in its downloads. A table there is `official`. These diagrams are often images that a text fetch cannot read: open each one in a browser (`research-method.md` section 7). If that is not possible, ask the user for a screenshot of that diagram by its name, say what it decides (how many top, side and bottom fans, which radiator, which card length each position allows), and keep those points Not verified. When the case offers several positions for a part (power supply at the front or side, a level such as F1 to F4), take the user's position or ask for it before writing the scene. A layout the table excludes is never modelled as fitting: say which position allows it. A CAD file you cannot open is named under Not verified as what would settle the positions.
+1. The case's product page, read to the end, every tab and image included: compatibility diagrams and tables (which fans, radiators and graphics card length each power supply position allows), the manual and any CAD file (STP, STEP) in its downloads. A table there is `official`. These diagrams are often images that a text fetch cannot read: in the answer, name the diagram, say what it decides (how many top, side and bottom fans, which radiator, which card length each position allows), and offer the browser (`research-method.md` section 7) or ask for a screenshot of it. Meanwhile, build the model and keep those points Not verified. With several possible positions and none given, build one as `assumed`, name the others and ask which one is planned. When the table excludes the user's layout, say so first, with the positions that allow it. A CAD file you cannot open is named under Not verified as what would settle the positions.
 2. The case manual of the exact model: interior size, motherboard tray position, fan and radiator positions per panel, power supply position, the cooler and graphics card limits. Where makers publish manuals: `${CLAUDE_PLUGIN_ROOT}/references/source-access-policy.md` section 5, Manuals.
 3. The motherboard manual of the exact model: socket, memory slots, PCIe slots and the block of rear connectors, as distances from the rear I/O edge and the top edge (scene schema, `layout`). A drawing without figures gives `photo` at best.
 4. The cooler's drawing: memory clearance, height of the lowest fin, and fan positions. Include every fan it ships with that stays in the build.
 5. Photos of real builds of the same case (a maker's gallery, a review, a builder's page), each page in Sources: look at the image itself, not only the page text. Note the side it was taken from and the order of the parts. A position placed from it is `photo`.
-6. Still missing: ask the user for a photo of the manual page that shows it, and place the part with basis `assumed` meanwhile.
+6. Still missing: place the part with basis `assumed`, and ask in the answer for a photo of the manual page that shows it.
 
 Never take a position from another case, board or cooler without the basis `other-model` and its name.
 
