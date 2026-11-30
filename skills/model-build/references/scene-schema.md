@@ -32,11 +32,12 @@ Every dimension and every position carries a basis. The script propagates the wo
 ## Case
 
 ```json
-"case": {"name": "...", "inner": [W, H, D], "basis": "official", "wall": 3,
+"case": {"name": "...", "outer": [W, H, D], "inner": [W, H, D], "basis": "official", "wall": 3,
          "panels": {"left": "glass", "right": "mesh", "top": "mesh", "front": "solid", "bottom": "solid", "rear": "solid"},
          "color": "#eceae6", "mounts": {"tray": {...}, "top1": {...}}}
 ```
 
+- `outer`: published outer width, height without the feet, and depth. Give it whenever it is published: the script refuses an interior that, with a wall on each side (`wall`, 3 mm by default), is larger than the case.
 - `inner`: interior width, height and depth. A case page usually gives the outer size: interior = outer minus the walls, basis of the lesser source.
 - `panels`: `glass`, `mesh`, `solid` or `open`.
 - `mounts`: named points where parts attach. Each mount: `"at": [x, y, z]`, `"normal"` (the direction the part faces, away from the wall), `"up"`, optional `"align"`, `"basis"`.
