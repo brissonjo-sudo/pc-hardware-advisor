@@ -12,8 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `model-build` drew every build as a mirror image: the scene axes are left-handed and three.js is right-handed. The viewer now flips z once; the script derives each part's `right` axis from `normal` and `up` and refuses one that would mirror the part. The self-test checks every part, and the page reports any mirrored part.
 - A `photo` basis no longer gives a verdict: a photo shows an arrangement, not millimetres. Such a check is `not verified`.
-- The motherboard's rear connectors are now a checked block (`<board id>-io`): a rear or top fan passing through them was not reported.
-- Memory against a tower cooler uses the fin stack (`fin_clearance`), not the cooler's full box; without that height the pair is `not verified`.
+- The motherboard's rear connectors are now a checked block (`<board id>-io`): a rear or top fan passing through them was not reported. Its id is reserved: a scene part that uses it is refused.
+- Memory against a tower cooler uses the fin stack (`fin_clearance`), not the cooler's full box; without that height the pair is `not verified`. The script sends the overlap volume to the page, so the highlight matches the table.
 - Power supply drawn with its fan on the width x depth face and its connectors inside its outline; screen text no longer stretched; bases shown in French on French pages; two fans of one row that only touch are no longer listed.
 
 ### Changed

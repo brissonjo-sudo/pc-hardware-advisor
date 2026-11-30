@@ -154,7 +154,11 @@ def place(parts_in, case):
             by_id[part["id"]] = (part, anchors(part) if part["type"] != "cable" else {})
             placed.append(part)
             if part["type"] == "motherboard" and part["check"]:
-                placed.append(io_block(part))
+                io = io_block(part)
+                if io["id"] in by_id:
+                    raise SceneError(f"part {io['id']!r}: this id is reserved for the rear connectors of {part['id']!r}")
+                by_id[io["id"]] = (io, {})
+                placed.append(io)
             pending.remove(raw)
             progressed = True
         if not progressed:
@@ -166,7 +170,7 @@ def resolve(raw, by_id):
     pid = raw.get("id")
     where = f"part {pid!r}"
     if not pid or pid in by_id:
-        raise SceneError(f"{where}: missing or duplicate id")
+        raise SceneError(f"{where}: missing or duplicate id ('<motherboard id>-io' is reserved)")
     if raw.get("type") not in TYPES:
         raise SceneError(f"{where}: type must be one of {sorted(TYPES)}")
     part = {k: raw[k] for k in ("id", "type", "name", "opts", "source", "color") if k in raw}
@@ -218,19 +222,20 @@ def box(part):
 
 
 def pair_gap(a, b):
-    """Gap and basis of a pair. Memory against a tower cooler uses the fin stack, not the cooler's full box."""
+    """Gap, basis and overlap volume of a pair. Memory against a tower cooler uses the fin stack, not the cooler's full box."""
     chain = worst(a["chain"], b["chain"])
     cooler = next((p for p in (a, b) if p["type"] == "cooler"), None)
     if cooler is None or "ram" not in (a["type"], b["type"]):
-        return gap(a, b), chain
+        return gap(a, b), chain, overlap(a, b)
     fins = cooler.get("opts", {}).get("fin_clearance")
     if not fins:
-        return gap(a, b), "assumed"  # the full box says nothing about the overhang
+        return gap(a, b), "assumed", overlap(a, b)  # the full box says nothing about the overhang
     w, h, d = cooler["dims"]
     cut = min(positive([fins.get("value")], 1, f"{cooler['id']} fin_clearance")[0], d - 1)
     stack = dict(cooler, dims=(w, h, d - cut), center=add(cooler["center"], mul(cooler["frame"][2], cut / 2)))
     fins_basis = basis(fins.get("basis"), f"{cooler['id']} fin_clearance")
-    return gap(stack, b if cooler is a else a), worst(chain, fins_basis)
+    other = b if cooler is a else a
+    return gap(stack, other), worst(chain, fins_basis), overlap(stack, other)
 
 
 def gap(a, b):
@@ -240,6 +245,12 @@ def gap(a, b):
     if all(s < 0 for s in sep):
         return round(max(sep), 1)
     return round(math.sqrt(sum(max(0.0, s) ** 2 for s in sep)), 1)
+
+
+def overlap(a, b):
+    """Intersection [min corner, max corner], or None: the page highlights this exact volume."""
+    (a0, a1), (b0, b1) = box(a), box(b)
+    return [list(map(max, a0, b0)), list(map(min, a1, b1))] if gap(a, b) < 0 else None
 
 
 def same_row(a, b):
@@ -261,17 +272,19 @@ def checks(placed, case, explicit):
         a, b = ids.get(c.get("a")), ids.get(c.get("b"))
         if not (a and b):
             raise SceneError(f"check {c}: 'a' and 'b' must be checked part ids")
-        g, ch = pair_gap(a, b)
-        rows.append({"a": a["id"], "b": b["id"], "label": c.get("label", ""), "gap": g, "basis": ch, "verdict": verdict(g, ch)})
+        g, ch, vol = pair_gap(a, b)
+        rows.append({"a": a["id"], "b": b["id"], "label": c.get("label", ""), "gap": g, "basis": ch,
+                     "verdict": verdict(g, ch), "overlap": vol})
         seen.add(frozenset((a["id"], b["id"])))
     for a, b in combinations(solid, 2):
         if frozenset((a["id"], b["id"])) in seen or a.get("parent") == b["id"] or b.get("parent") == a["id"]:
             continue
-        g, ch = pair_gap(a, b)
+        g, ch, vol = pair_gap(a, b)
         if g >= 0 and same_row(a, b):
             continue
         if g < NEAR_MM:
-            rows.append({"a": a["id"], "b": b["id"], "label": "", "gap": g, "basis": ch, "verdict": verdict(g, ch)})
+            rows.append({"a": a["id"], "b": b["id"], "label": "", "gap": g, "basis": ch,
+                         "verdict": verdict(g, ch), "overlap": vol})
     W, H, D = case["inner"]
     for p in solid:
         lo, hi = box(p)
@@ -279,7 +292,7 @@ def checks(placed, case, explicit):
         if out > 0:
             ch = worst(p["chain"], case["basis"])
             rows.append({"a": p["id"], "b": "case", "label": "outside the case interior", "gap": round(-out, 1),
-                         "basis": ch, "verdict": verdict(-out, ch)})
+                         "basis": ch, "verdict": verdict(-out, ch), "overlap": [lo, hi]})  # the whole part is highlighted
     return rows
 
 
@@ -361,9 +374,22 @@ def self_test():
     up_front = {"dims": (100, 100, 150), "frame": (AXES["-z"], AXES["+y"], AXES["-x"]), "center": (0, 0, 0)}
     tower = dict(up_front, id="c", type="cooler", chain="official", opts={})
     stick = dict(up_front, id="r", type="ram", chain="official", dims=(8, 90, 35), center=(57.5, 0, 0))
-    assert pair_gap(tower, stick) == (gap(tower, stick), "assumed"), "overhang unknown but verdict allowed"
+    assert pair_gap(tower, stick)[:2] == (gap(tower, stick), "assumed"), "overhang unknown but verdict allowed"
     tower["opts"] = {"fin_clearance": {"value": 45, "basis": "official"}}
-    assert pair_gap(tower, stick) == (10.0, "official") == pair_gap(stick, tower), pair_gap(tower, stick)
+    assert pair_gap(tower, stick) == (10.0, "official", None) == pair_gap(stick, tower), pair_gap(tower, stick)
+    fins = {"type": "cooler", "dims_basis": "official", "pos_basis": "official", "opts": tower["opts"]}
+    scene = {"case": {"inner": [300, 300, 300], "basis": "official"},
+             "parts": [dict(fins, id="c", dims=[100, 100, 150], center=[150, 150, 150]),
+                       dict(fins, id="r", type="ram", dims=[8, 90, 50], center=[150, 150, 100])]}
+    row = build(scene)[0]["checks"][0]  # memory up to 50 mm above the cooler base, fins from 45 mm
+    assert row["gap"] == -5 and row["overlap"] == [[146, 105, 120], [154, 195, 125]], row
+    clash = {"id": "mb-io", "type": "box", "dims": [5, 5, 5], "center": [9, 9, 9]}
+    for parts in ([clash] + FIXTURE["parts"], FIXTURE["parts"] + [clash]):
+        try:
+            build(json.loads(json.dumps(dict(FIXTURE, parts=parts))))
+        except SceneError:
+            continue
+        raise AssertionError("a part took the id of the rear connectors")
     for bad in ({"normal": "-x", "up": "+y", "right": "+z"}, {"normal": "+y", "up": "-y"}):
         try:
             frame(bad, "test")
