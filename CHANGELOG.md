@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-02
+
+### Fixed
+
+- `build-config` now also answers "the best current models of one part category" (for example white graphics cards with at least 16 GB): no plugin skill loaded for that request, so its prices came without read dates.
+- `model-build` looks for the parts in the host's memory and the user's earlier conversations before asking for them.
+
+### Added
+
+- Case 41 `category-best-models`.
+
 ## [0.9.2] - 2026-11-30
 
 ### Fixed
