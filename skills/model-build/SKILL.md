@@ -27,7 +27,7 @@ The model is a JSON scene that `${CLAUDE_PLUGIN_ROOT}/skills/model-build/scripts
 
 ## Step 1: the parts
 
-List the build as exact models: case, motherboard, CPU cooler and its fans, memory, graphics card, power supply, case fans, radiator, screen or other parts, and any extension cable shown, plus the mounting position of a part the case can take in several places (power supply at the front or side, and its level). Take them from the conversation or the user's list. Ask only for what is missing, in one message (`research-method.md` section 12). A part the user has not chosen yet is left out and named.
+List the build as exact models: case, motherboard, CPU cooler and its fans, memory, graphics card, power supply, case fans, radiator, screen or other parts, and any extension cable shown, plus the mounting position of a part the case can take in several places (power supply at the front or side, and its level). Take them from the conversation or the user's list, then from the host's memory or the user's earlier conversations when a tool reads them. Ask only for what is missing, in one message (`research-method.md` section 12). A part the user has not chosen yet is left out and named.
 
 ## Step 2: dimensions
 
