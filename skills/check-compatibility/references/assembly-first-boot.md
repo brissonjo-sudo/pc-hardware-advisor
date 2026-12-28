@@ -8,7 +8,7 @@ Use this file for `check-compatibility` when the user asks in what order to asse
 
 - Before installing, removing or reseating any part: switch the power supply off (O) and unplug the power cord [4][5][6]. Wait until the board LEDs are dark [1]. Put this line in the answer before any reseating step.
 - Handle the board and modules against static: an anti-static wrist strap, or touch a metal object first [5].
-- Smoke, a burning smell, sparks or any sign of an electrical fault: stop using the PC and unplug it at once [10], do not wait for memory training, do not try to diagnose it powered [10]. If the cord, plug or outlet is damaged or hot, do not touch it: cut the power at the breaker (plugin heuristic, not sourced). Do not power on again until the cause is found.
+- Smoke, a burning smell, sparks or any sign of an electrical fault: stop using the PC and unplug it at once [10], do not wait for memory training, do not try to diagnose it powered [10]. If the cord, plug or outlet is damaged or hot, do not touch it: cut the power at the breaker (plugin heuristic, not sourced). Do not power on again until the cause is found: no test boot or minimal boot, even when a visual check finds nothing; have it checked by a repair service.
 - Never open the power supply [7].
 
 ## 1. Before starting
