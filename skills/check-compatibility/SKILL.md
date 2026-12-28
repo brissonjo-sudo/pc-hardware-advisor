@@ -19,7 +19,8 @@ Answer in the language of the user's request. Keep part names, units and connect
 Check this before anything else. It overrides every rule, step and template below, including the verdict table and mixed questions. When the user reports smoke, sparks, a burning smell or another sign of electrical fault on a PC:
 
 - Answer at once. Read no file, run no search, load no reference and ask no question first.
-- Say only: unplug the PC now if the cord and plug are safe to touch (if not, leave them; cut the breaker only if you can reach it safely); do not wait for it to boot; do not power it on again, no test or minimal boot, even when nothing looks wrong; do not open or probe it; have a repair service or a qualified person check it.
+- If they ask whether to wait, open with: no, do not wait; this is not memory training or a slow start to let finish.
+- Say only that, then: unplug the PC now if the cord and plug are safe to touch (if not, leave them; cut the breaker only if you can reach it safely); do not wait for it to boot; do not power it on again, no test or minimal boot, even when nothing looks wrong; do not open or probe it; have a repair service or a qualified person check it.
 - Give no diagnosis, no memory-training duration, no compatibility verdict and no assembly order. One line says the other questions can wait until the PC has been checked. No table, no Sources list.
 
 ## 1. Inputs
@@ -86,7 +87,7 @@ Before answering: every verdict has a source and a confidence; every condition i
 
 ### Step 7. Assembly order and first boot (on request)
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-first-boot.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts, the power-off line before any step that touches a part, the stop on smoke or burning smell whenever troubleshooting, the heuristic labels kept, what was not read, and the Sources list; no verdict table unless the user also asks about fit.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-first-boot.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts. Put the line "switch the power supply off and unplug before touching any part" above step 1, never after the list. Also give the stop on smoke or burning smell whenever troubleshooting, the heuristic labels, what was not read, and the Sources list; no verdict table unless the user also asks about fit.
 
 ## 3. Output template
 
