@@ -2,7 +2,7 @@
 
 Last checked: 2026-12-28. Values change: verify online before concluding.
 
-Use this file for `check-compatibility` when the user asks in what order to assemble a desktop PC or how to prepare the build. It does not cover troubleshooting a build that does not start. The exact case, cooler and motherboard manuals win over this list: small cases often impose their own order. "plugin heuristic, not sourced" marks a step no vendor page read here states; keep that label in the answer.
+Use this file for `check-compatibility` when the user asks in what order to assemble a desktop PC or how to prepare the build. It does not cover troubleshooting a build that does not start. It does not apply to hardware that has shown smoke, sparks or a burning smell: no reassembly, test run or power-on before a qualified person has checked it. The exact case, cooler and motherboard manuals win over this list: small cases often impose their own order. "plugin heuristic, not sourced" marks a step no vendor page read here states; keep that label in the answer.
 
 ## Before every touch inside
 

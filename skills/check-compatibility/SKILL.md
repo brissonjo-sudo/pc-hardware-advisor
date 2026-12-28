@@ -80,6 +80,10 @@ Before answering: every verdict has a source and a confidence; every condition i
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-order.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts. Put the line "switch the power supply off and unplug before touching any part" above step 1, never after the list. Also give the heuristic labels, what was not read, and the Sources list; no verdict table unless the user also asks about fit. Troubleshooting a build that does not start is not covered by this step.
 
+Out of this step: hardware that has shown smoke, sparks or a burning smell. Give no assembly or reassembly order, test run or power-on for it, even in a mixed question: say to leave it unplugged and have it checked by a qualified person first. A compatibility question about the exact models can still be answered.
+
+Name RAM slots only from the exact board manual read in this answer; otherwise write that the slots are not verified and point to the manual, without guessing.
+
 ## 3. Output template
 
 Start with the conclusion. Use this structure.
