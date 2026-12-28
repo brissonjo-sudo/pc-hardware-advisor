@@ -15,7 +15,7 @@ Claude répond dans la langue dans laquelle vous écrivez. Les noms de pièces, 
 Neuf skills et un sous-agent.
 
 - **`hunt-prices`** : trouve le meilleur prix livré (avec TVA, droits de douane et frais de port) pour un article précis, partout dans le monde. Les revendeurs directs apparaissent en premier, les places de marché sont listées à part, et chaque ligne contient une colonne de fiabilité. Il utilise l'agent `price-scout` pour lire plusieurs sites en parallèle.
-- **`check-compatibility`** : donne des verdicts deux à deux entre des pièces : compatible, compatible sous conditions, ou incompatible. Un verdict conditionnel énonce la condition exacte et sa source.
+- **`check-compatibility`** : donne des verdicts deux à deux entre des pièces : compatible, compatible sous conditions, ou incompatible. Un verdict conditionnel énonce la condition exacte et sa source. Il répond aussi sur l'ordre de montage du PC.
 - **`build-config`** : conçoit une configuration complète à partir de l'usage, du budget, du pays et de vos contraintes. Il renvoie une configuration principale, ainsi qu'une variante moins chère et une variante plus puissante. Il ne propose que des pièces neuves et des pièces reconditionnées par des professionnels.
 - **`size-local-ai`** : dimensionne le matériel pour faire tourner des modèles en local. Il couvre la VRAM, la bande passante mémoire, les estimations de tokens par seconde (signalées comme estimations), le multi-GPU, les APU, les eGPU et les environnements logiciels.
 - **`review-used-listing`** : examine une annonce d'occasion et renvoie un verdict : acheter, négocier ou éviter. Il ajoute des questions pour le vendeur, des tests à effectuer lors de la remise de l'objet, et une marge de négociation.

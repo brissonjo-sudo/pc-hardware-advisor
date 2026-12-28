@@ -15,7 +15,7 @@ Claude antwortet in der Sprache, in der du schreibst. Teilenamen, SKUs und Einhe
 Neun Skills und ein Sub-Agent.
 
 - **`hunt-prices`**: findet den besten Endpreis (geliefert, inklusive MwSt., Zöllen und Versand) für ein exakt bestimmtes Produkt, weltweit. Direkte Händler stehen an erster Stelle, Marktplätze werden separat aufgeführt, und jede Zeile hat eine Spalte für die Verlässlichkeit. Der Skill nutzt den Agenten `price-scout`, um mehrere Shops parallel auszulesen.
-- **`check-compatibility`**: gibt paarweise Urteile zwischen Teilen ab: kompatibel, kompatibel mit Bedingungen oder inkompatibel. Ein bedingtes Urteil nennt die genaue Bedingung und die Quelle.
+- **`check-compatibility`**: gibt paarweise Urteile zwischen Teilen ab: kompatibel, kompatibel mit Bedingungen oder inkompatibel. Ein bedingtes Urteil nennt die genaue Bedingung und die Quelle. Es beantwortet auch, in welcher Reihenfolge man den PC zusammenbaut.
 - **`build-config`**: plant einen vollständigen Build aus Einsatzzweck, Budget, Land und deinen Vorgaben. Er liefert einen Hauptbuild sowie eine günstigere und eine stärkere Variante. Vorgeschlagen werden nur neue Teile und professionell aufbereitete Gebrauchtteile.
 - **`size-local-ai`**: dimensioniert Hardware für das lokale Ausführen von Modellen. Abgedeckt werden VRAM, Speicherbandbreite, Schätzungen zu Tokens pro Sekunde (als Schätzungen gekennzeichnet), Multi-GPU, APUs, eGPUs und Software-Stacks.
 - **`review-used-listing`**: prüft ein einzelnes Gebrauchtangebot und gibt ein Urteil ab: zugreifen, verhandeln oder meiden. Er liefert Fragen an den Verkäufer, Tests bei der Übergabe und eine Verhandlungsspanne.

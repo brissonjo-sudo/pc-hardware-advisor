@@ -13,7 +13,7 @@ Claude answers in the language you write in. Part names, SKUs and units stay as 
 Nine skills and one sub-agent.
 
 - **`hunt-prices`**: finds the best landed price (delivered, with VAT, duties and shipping) for one exact item, worldwide. Direct retailers come first, marketplaces are listed separately, and each row carries a confidence column. It uses the `price-scout` agent to read several sites in parallel.
-- **`check-compatibility`**: gives pairwise verdicts between parts: compatible, compatible with conditions, or incompatible. A conditional verdict states the exact condition and the source.
+- **`check-compatibility`**: gives pairwise verdicts between parts: compatible, compatible with conditions, or incompatible. A conditional verdict states the exact condition and the source. It also answers in what order to assemble the PC.
 - **`build-config`**: designs a complete build from the use, the budget, the country and your constraints. It returns a main build plus a cheaper and a stronger variant. It proposes new parts and professionally refurbished ones only.
 - **`size-local-ai`**: sizes hardware for running models locally. It covers VRAM, memory bandwidth, tokens-per-second estimates (labelled as estimates), multi-GPU, APUs, eGPUs and software stacks.
 - **`review-used-listing`**: reviews one second-hand listing and returns a verdict: grab it, negotiate, or avoid. It adds questions for the seller, tests to run at handover, and a negotiation margin.
