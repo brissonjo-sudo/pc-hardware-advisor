@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `check-compatibility` answers assembly-order and first-boot questions (step 7, `references/assembly-first-boot.md`): sourced steps kept apart from unsourced ones, AM5 memory training before concluding a build is dead.
-- Case 42 `assembly-first-boot` (French).
+- `check-compatibility` answers assembly-order and first-boot questions (step 7, `references/assembly-first-boot.md`): sourced steps kept apart from unsourced ones, AM5 memory training before concluding a build is dead, power off and unplug before touching a part, stop on smoke or burning smell, board indicators read before blaming memory training.
+- Cases 42 `assembly-first-boot`, 43 `first-boot-danger` and 44 `compat-and-assembly` (French).
 
 ## [0.9.3] - 2026-12-02
 

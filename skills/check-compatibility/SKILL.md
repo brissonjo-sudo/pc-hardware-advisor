@@ -78,7 +78,7 @@ Before answering: every verdict has a source and a confidence; every condition i
 
 ### Step 7. Assembly order and first boot (on request)
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-first-boot.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts, the heuristic labels kept, what was not read, and the Sources list; no verdict table unless the user also asks about fit.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-first-boot.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts, the power-off line before any step that touches a part, the stop on smoke or burning smell whenever troubleshooting, the heuristic labels kept, what was not read, and the Sources list; no verdict table unless the user also asks about fit.
 
 ## 3. Output template
 
