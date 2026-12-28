@@ -1,6 +1,6 @@
 ---
 name: check-compatibility
-description: This skill should be used when the user wants to verify that desktop PC parts work together, in any language. Trigger phrases - "are these parts compatible", "will this RAM work with my motherboard", "does this GPU fit in my case", "is my PSU enough for", "do I need a BIOS update for", "check my build for compatibility", "will this cooler fit", "which M.2 slot should I use", "where should I mount my radiator", "dans quel sens mettre mes ventilateurs", "sur quel slot mettre mon SSD", "which connector does this card need", "can my motherboard power these fans", "in what order do I build it", "black screen on first boot", "my PC smells burnt" (smoke, sparks, ça sent le brûlé). Covers socket, chipset, BIOS, RAM, PCIe and M.2/SATA lanes, form factors, clearances, PSU connectors and wattage, fan and lighting headers, with a verdict per pair; also assembly order and first boot. Not for prices (hunt-prices), full builds (build-config), AI sizing (size-local-ai) or 3D models (model-build).
+description: This skill should be used when the user wants to check that desktop PC parts work together, in any language. Trigger phrases - "are these parts compatible", "will this RAM work with my motherboard", "does this GPU fit in my case", "is my PSU enough for", "do I need a BIOS update for", "check my build for compatibility", "will this cooler fit", "which M.2 slot should I use", "where should I mount my radiator", "dans quel sens mettre mes ventilateurs", "sur quel slot mettre mon SSD", "which connector does this card need", "can my motherboard power these fans", "in what order do I build it", "black screen on first boot", "my PC smells burnt" (smoke, sparks, ça sent le brûlé, load before writing anything). Covers socket, chipset, BIOS, RAM, PCIe and M.2/SATA lanes, form factors, clearances, PSU connectors and wattage, fan and lighting headers, verdict per pair; also assembly and first boot. Not for prices (hunt-prices), full builds (build-config), AI sizing (size-local-ai) or 3D models (model-build).
 ---
 
 # Check compatibility
@@ -19,8 +19,8 @@ Answer in the language of the user's request. Keep part names, units and connect
 Check this before anything else. It overrides every rule, step and template below, including the verdict table and mixed questions. When the user reports smoke, sparks, a burning smell or another sign of electrical fault on a PC:
 
 - Answer at once. Read no file, run no search, load no reference and ask no question first.
-- If they ask whether to wait, open with: no, do not wait; this is not memory training or a slow start to let finish.
-- Say only that, then: unplug the PC now if the cord and plug are safe to touch (if not, leave them; cut the breaker only if you can reach it safely); do not wait for it to boot; do not power it on again, no test or minimal boot, even when nothing looks wrong; do not open or probe it; have a repair service or a qualified person check it.
+- The very first words are: unplug the PC now. If they asked whether to wait, the next sentence says: no, do not wait; this is not memory training or a slow start to let finish.
+- In full: unplug the PC now if the cord and plug are safe to touch (if not, leave them; cut the breaker only if you can reach it safely); do not wait for it to boot; do not power it on again, no test or minimal boot, even when nothing looks wrong; do not open or probe it; have a repair service or a qualified person check it.
 - Give no diagnosis, no memory-training duration, no compatibility verdict and no assembly order. One line says the other questions can wait until the PC has been checked. No table, no Sources list.
 
 ## 1. Inputs
