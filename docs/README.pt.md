@@ -15,7 +15,7 @@ O Claude responde no idioma em que você escreve. Nomes de peças, SKUs e unidad
 Nove skills e um subagente.
 
 - **`hunt-prices`**: encontra o melhor preço entregue (com IVA, impostos de importação e frete) para um item exato, em todo o mundo. Lojas diretas aparecem primeiro, os marketplaces são listados separadamente, e cada linha traz uma coluna de confiança. Ele usa o agente `price-scout` para ler vários sites em paralelo.
-- **`check-compatibility`**: dá vereditos em pares entre peças: compatível, compatível com condições ou incompatível. Um veredito condicional informa a condição exata e a fonte.
+- **`check-compatibility`**: dá vereditos em pares entre peças: compatível, compatível com condições ou incompatível. Um veredito condicional informa a condição exata e a fonte. Também responde em que ordem montar o PC e o que fazer no primeiro arranque.
 - **`build-config`**: projeta uma montagem completa a partir do uso, do orçamento, do país e das suas restrições. Retorna uma montagem principal, mais uma variante mais barata e uma variante mais potente. Propõe apenas peças novas e peças recondicionadas profissionalmente.
 - **`size-local-ai`**: dimensiona hardware para rodar modelos localmente. Cobre VRAM, largura de banda de memória, estimativas de tokens por segundo (rotuladas como estimativas), multi-GPU, APUs, eGPUs e pilhas de software.
 - **`review-used-listing`**: analisa um anúncio de segunda mão e retorna um veredito: comprar, negociar ou evitar. Acrescenta perguntas para o vendedor, testes a fazer na entrega e uma margem de negociação.

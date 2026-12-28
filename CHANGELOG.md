@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-28
+
+### Added
+
+- `check-compatibility` answers assembly-order and first-boot questions (step 7, `references/assembly-first-boot.md`): sourced steps kept apart from unsourced ones, AM5 memory training before concluding a build is dead.
+- Case 42 `assembly-first-boot` (French).
+
 ## [0.9.3] - 2026-12-02
 
 ### Fixed
