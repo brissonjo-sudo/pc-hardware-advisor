@@ -78,6 +78,8 @@ Before answering: every verdict has a source and a confidence; every condition i
 
 ### Step 7. Assembly order and first boot (on request)
 
+If the user reports smoke, sparks or a burning smell, say first, before reading or searching anything: unplug the PC now if it is safe to touch the cord (otherwise cut the breaker), do not wait for it to boot, do not power it on again.
+
 Read `${CLAUDE_PLUGIN_ROOT}/skills/check-compatibility/references/assembly-first-boot.md`, and the exact case, cooler and board manuals when the parts are named. Answer with a short numbered list adapted to the parts, the power-off line before any step that touches a part, the stop on smoke or burning smell whenever troubleshooting, the heuristic labels kept, what was not read, and the Sources list; no verdict table unless the user also asks about fit.
 
 ## 3. Output template

@@ -8,7 +8,7 @@ Use this file for `check-compatibility` when the user asks in what order to asse
 
 - Before installing, removing or reseating any part: switch the power supply off (O) and unplug the power cord [4][5][6]. Wait until the board LEDs are dark [1]. Put this line in the answer before any reseating step.
 - Handle the board and modules against static: an anti-static wrist strap, or touch a metal object first [5].
-- Smoke, a burning smell, sparks or any sign of an electrical fault: cut the power at once, do not wait for memory training and do not power on again until the cause is found (plugin heuristic, not sourced).
+- Smoke, a burning smell, sparks or any sign of an electrical fault: stop using the PC and unplug it at once [10], do not wait for memory training, do not try to diagnose it powered [10]. If the cord, plug or outlet is damaged or hot, do not touch it: cut the power at the breaker (plugin heuristic, not sourced). Do not power on again until the cause is found.
 - Never open the power supply [7].
 
 ## 1. Before starting
@@ -48,7 +48,7 @@ The case decides the order of steps 6 to 9. Some cases offer several PSU positio
 ## Not verified
 
 - No AMD or board-maker manual statement on AM5 training time was read; the duration comes from a forum post.
-- No vendor page read for: the case-first and board-first order, the board box as a test surface, the cooling and front-panel connection steps, the stop on smoke or burning smell, booting before cable management, keeping the boxes.
+- No vendor page read for: the case-first and board-first order, the board box as a test surface, the cooling and front-panel connection steps, the breaker advice for a damaged cord, booting before cable management, keeping the boxes.
 - No case manual was read for a case-specific order, including the DAN A3-mATX (its product page only gives the PSU positions).
 
 ## Sources
@@ -62,3 +62,4 @@ The case decides the order of steps 6 to 9. Some cases offer several PSU positio
 7. Phanteks, Revolt SFX manual, https://phanteks.com/wp-content/uploads/2024/06/Revolt-SFX-HP-Manual-v1.0-WEB.pdf, read 2026-12-28, partial (medium)
 8. Lian Li, A3-mATX product page, https://lian-li.com/product/a3-matx/, read 2026-12-28, partial (stored copy) (medium)
 9. ASUS, ROG Strix B850-G Gaming WiFi specifications, https://rog.asus.com/fr/motherboards/rog-strix/rog-strix-b850-g-gaming-wifi/spec/, read 2026-12-28, partial (high)
+10. Lenovo, Conditions that require immediate action (a general PC safety notice, not specific to these boards), https://download.lenovo.com/pccbbs/pubs/m70s_m80s/html_en/en/Conditions_that_require_immediate_action.html, read 2026-12-28, partial (stored copy) (medium)
