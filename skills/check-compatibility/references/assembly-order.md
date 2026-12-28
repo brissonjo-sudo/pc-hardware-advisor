@@ -1,0 +1,53 @@
+# Assembly order
+
+Last checked: 2026-12-28. Values change: verify online before concluding.
+
+Use this file for `check-compatibility` when the user asks in what order to assemble a desktop PC or how to prepare the build. It does not cover troubleshooting a build that does not start. The exact case, cooler and motherboard manuals win over this list: small cases often impose their own order. "plugin heuristic, not sourced" marks a step no vendor page read here states; keep that label in the answer.
+
+## Before every touch inside
+
+- Before installing, removing or reseating any part: switch the power supply off (O) and unplug the power cord [3][4]. Wait until the board LEDs are dark [1]. This line goes above step 1 in the answer.
+- Handle the board and modules against static: an anti-static wrist strap, or touch a metal object first [3].
+- Never open the power supply [5].
+
+## 1. Before starting
+
+- Read the motherboard, cooler and case manuals (RAM slots, M.2 slots, mounting order, PSU position) [1]. If a paper copy is missing, take the manual from the maker's site.
+- Tools: a Phillips #2 screwdriver, and a #0 for M.2 screws. A magnetic tip helps keep screws from falling and should not damage components [1].
+- Watch a build in the same case (plugin heuristic, not sourced).
+
+## 2. Order
+
+The case decides the order of steps 6 to 9. Some cases offer several PSU positions, which change the room left for the graphics card or a radiator (the Lian Li A3-mATX lists front and side mounts [6]): settle the PSU position from the exact manual before mounting anything.
+
+1. Case first, while it is empty: change or move front fans and anything screwed from inside, because a mounted board or cooler can block the screwdriver (plugin heuristic, not sourced).
+2. On the board, outside the case: CPU, RAM, M.2 drives, then the air cooler when the case manual allows it (plugin heuristic, not sourced). For a liquid cooler, fit only the mounting bracket. Tighten cooler screws in a cross pattern [1].
+3. RAM: fill the slots the board manual names for the number of modules [1].
+4. Optional test run outside the case [1]: on a large table [1], board on a non-conductive surface such as its box (plugin heuristic, not sourced), nothing metal on or under it [4], CPU cooler mounted and its fan or pump connected before any power-on [4]. Connect the 24-pin and CPU power, and the graphics card if used [1]. Then switch off and unplug again [1].
+5. Check the case standoffs match the board; add none that are not needed, and do not drag the board across them [1].
+6. Screw the board in without overtightening [2].
+7. Mount the power supply in the chosen position [1], then connect the 24-pin and CPU power to the board [1].
+8. Cooling: finish the cooler or radiator, then connect cooler, pump and case fans to the headers the board manual names (plugin heuristic, not sourced).
+9. Front panel: connect the power switch and the other case leads as the board manual shows (plugin heuristic, not sourced).
+10. Graphics card: push it in until it clicks where the slot has a latch, screw the bracket, connect its power cables [1].
+
+## 3. First power-on and after
+
+- Check the CPU cooler is mounted and connected [4]. Power on once before the final cable management (plugin heuristic, not sourced).
+- Plug the monitor into the graphics card, not the motherboard, when the build has one [1].
+- Keep the boxes, manuals and spare screws, sorted, for a return, a resale or a later change (plugin heuristic, not sourced).
+
+## Not verified
+
+- No vendor page read for: the case-first and board-first order, the board box as a test surface, the cooling and front-panel connection steps, powering on before cable management, keeping the boxes.
+- No case manual was read for a case-specific order, including the DAN A3-mATX (its product page only gives the PSU positions).
+- Troubleshooting a failed start is out of this file.
+
+## Sources
+
+1. Intel, How to Build a Gaming PC, https://www.intel.com/content/www/us/en/gaming/resources/how-to-build-a-gaming-pc.html, read 2026-12-28, partial (stored copy) (medium)
+2. ASUS, Motherboard Installation Guide, https://dlcdnets.asus.com/pub/ASUS/mb/13MANUAL/E_MB_Installation_Guide_EM_WEB.pdf, read 2026-12-28, partial (medium)
+3. MSI, motherboard warning and safety notice, https://download-2.msi.com/archive/mnu_exe/mb/EMI/mb-Warning-Safety-Notice-EN.pdf, read 2026-12-28, partial (stored copy) (medium)
+4. Gigabyte, Z890 D Plus manual, installation precautions, https://download.gigabyte.com/FileList/Manual/mb_manual_z890-d-plus_1002_e.pdf, read 2026-12-28, partial (another board: general precautions only) (medium)
+5. Phanteks, Revolt SFX manual, https://phanteks.com/wp-content/uploads/2024/06/Revolt-SFX-HP-Manual-v1.0-WEB.pdf, read 2026-12-28, partial (medium)
+6. Lian Li, A3-mATX product page, https://lian-li.com/product/a3-matx/, read 2026-12-28, partial (stored copy) (medium)
